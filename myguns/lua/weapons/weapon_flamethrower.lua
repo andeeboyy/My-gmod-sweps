@@ -59,7 +59,7 @@ function SWEP:PrimaryAttack()
 	firephys:SetPos(self:GetOwner():GetShootPos())
     end
     firephys:SetModelScale(0.25)
-    firephys:SetMaterial("models/shadertest/unlitgenericmodel")
+    firephys:SetMaterial("models/effects/vol_light001")
 
     local function scarefire()
 	if IsValid(firephys) then

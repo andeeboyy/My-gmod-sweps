@@ -116,7 +116,7 @@ local function throw(drop, entity)
 	   	 local firephys = ents.Create("prop_physics")
 	   	 firephys:SetModel("models/hunter/misc/sphere025x025.mdl")
 	   	 firephys:SetPos(prop:GetPos() + offset)
-	   	 firephys:SetMaterial("models/shadertest/unlitgenericmodel")
+	   	 firephys:SetMaterial("models/effects/vol_light001")
 		 firephys:SetModelScale(0.25)
 
 		 local function scarefire()
