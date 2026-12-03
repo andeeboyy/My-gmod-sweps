@@ -68,6 +68,10 @@ function SWEP:PrimaryAttack()
 		local scarepos = (line * (i * firephys:GetVelocity():Length())) + firephys:WorldSpaceCenter()
 		sound.EmitHint(SOUND_DANGER, scarepos, i * (firephys:GetVelocity():Length() / 2) + 100, 0.1, firephys)
 	    end
+	    if firephys:WaterLevel() > 2 then
+		firephys:EmitSound("ambient/fire/mtov_flame2.wav", 140, 100, 1, CHAN_AUTO)
+		firephys:Remove()
+	    end
 	end
     end
     hook.Add("Think", firephys, scarefire)

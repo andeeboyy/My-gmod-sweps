@@ -122,6 +122,10 @@ local function throw(drop, entity)
 		 local function scarefire()
 	    	     if IsValid(firephys) then
 		 	 sound.EmitHint(SOUND_DANGER, firephys:GetPos(), 100, 0.1, firephys)
+	    		 if firephys:WaterLevel() > 2 then
+			     firephys:EmitSound("ambient/fire/mtov_flame2.wav", 140, 100, 1, CHAN_AUTO)
+			     firephys:Remove()
+	    		 end
 	    	     end
 		 end
 		 hook.Add("Think", firephys, scarefire)
