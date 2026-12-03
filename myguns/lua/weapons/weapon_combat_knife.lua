@@ -93,9 +93,32 @@ function SWEP:PrimaryAttack()
 	    	dmg:SetAttacker(self:GetOwner())
 	    	dmg:SetInflictor(self)
 	    	dmg:SetDamageType(DMG_SLASH)
+
+		local fx = EffectData()
+		fx:SetOrigin(trace.HitPos)
+		fx:SetSurfaceProp(trace.SurfaceProps)
+		fx:SetStart(trace.StartPos)
+		fx:SetHitBox(trace.HitBox)
+		fx:SetDamageType(DMG_SLASH)
+		fx:SetEntity(trace.Entity)
+		local clr = trace.Entity:GetBloodColor()
+		if clr then
+		    fx:SetColor(clr)
+		else
+		    local bloodmatclr = {
+			[MAT_FLESH] = BLOOD_COLOR_RED,
+			[MAT_BLOODYFLESH] = BLOOD_COLOR_RED,
+			[MAT_ALIENFLESH] = BLOOD_COLOR_YELLOW,
+			[MAT_ANTLION] = BLOOD_COLOR_ANTLION
+		    }
+		    fx:SetColor(bloodmatclr[trace.MatType] or DONT_BLEED)
+		end
 	    	entity:TakeDamageInfo(dmg)
+
 	    	if hitmaterials[trace.MatType] then
 	    	    randsound = math.random(1, 2)
+		    util.Effect("BloodImpact", fx)
+		    fx:SetDamageType(DMG_BULLET)
 	    	    if randsound == 1 then
 	    	    	self:EmitSound("weapons/crossbow/hitbod1.wav", 50, 100, 1, CHAN_AUTO)
 	    	    end
@@ -105,6 +128,9 @@ function SWEP:PrimaryAttack()
 	    	else
 	            self:EmitSound("weapons/crossbow/hit1.wav", 60, 100, 1, CHAN_AUTO)
 	    	end
+
+		util.Effect("Impact", fx)
+
 	    end
 	end
     end)
@@ -119,7 +145,7 @@ function SWEP:SecondaryAttack()
     self:SetNextSecondaryFire(CurTime() + 0.8)
     timer.Simple(0.1, function()
 	local tracepara = {}
-	tracepara.mask = MASK_SHOT
+	tracepara.mask = MASK_SOLID
 	tracepara.filter = self:GetOwner()
 	tracepara.start = self:GetOwner():GetShootPos()
         tracepara.endpos = self:GetOwner():GetShootPos() + self:GetOwner():GetAimVector() * 45
@@ -155,9 +181,34 @@ function SWEP:SecondaryAttack()
 	    	dmg:SetAttacker(self:GetOwner())
 	    	dmg:SetInflictor(self)
 	    	dmg:SetDamageType(DMG_SLASH)
+
+		local fx = EffectData()
+
+		fx:SetOrigin(trace.HitPos)
+		fx:SetSurfaceProp(trace.SurfaceProps)
+		fx:SetStart(trace.StartPos)
+		fx:SetHitBox(trace.HitBox)
+		fx:SetDamageType(DMG_SLASH)
+		fx:SetEntity(trace.Entity)
+
+		local clr = trace.Entity:GetBloodColor()
+		if clr then
+		    fx:SetColor(clr)
+		else
+		    local bloodmatclr = {
+			[MAT_FLESH] = BLOOD_COLOR_RED,
+			[MAT_BLOODYFLESH] = BLOOD_COLOR_RED,
+			[MAT_ALIENFLESH] = BLOOD_COLOR_YELLOW,
+			[MAT_ANTLION] = BLOOD_COLOR_ANTLION
+		    }
+		    fx:SetColor(bloodmatclr[trace.MatType] or DONT_BLEED)
+		end
+
 	    	entity:TakeDamageInfo(dmg)
 	    	if hitmaterials[trace.MatType] then
 	    	    randsound = math.random(1, 2)
+		    util.Effect("BloodImpact", fx)
+		    fx:SetDamageType(DMG_BULLET)
 	    	    if randsound == 1 then
 	    	    	self:EmitSound("weapons/crossbow/hitbod1.wav", 50, 125, 1, CHAN_AUTO)
 	    	    end
@@ -167,6 +218,9 @@ function SWEP:SecondaryAttack()
 	    	else
 	            self:EmitSound("weapons/crossbow/hit1.wav", 60, 125, 1, CHAN_AUTO)
 	    	end
+
+		util.Effect("Impact", fx)
+
 	    end
 	end
     end)

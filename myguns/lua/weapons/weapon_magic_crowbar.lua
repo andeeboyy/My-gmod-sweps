@@ -712,6 +712,7 @@ function SWEP:Reload()
     if reloaded == 1 then return end
     self:EmitSound("friends/friend_online.wav", 140, 100, 1, CHAN_WEAPON)
     reloaded = 1
+    self.lightningstage = 1
     if spell > maxspells - 1 then
 	spell = 1
     else
@@ -743,6 +744,7 @@ function SWEP:Deploy()
     	self:RegenAmmo()
     end
     firstregen = 1
+    self.lightningstage = 1
     return true
 end
 function SWEP:RegenAmmo()

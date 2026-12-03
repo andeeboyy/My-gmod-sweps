@@ -88,9 +88,33 @@ function SWEP:PrimaryAttack()
 	    	    dmg:SetAttacker(self:GetOwner())
 	    	    dmg:SetInflictor(self)
 	    	    dmg:SetDamageType(DMG_SLASH)
+
+		    local fx = EffectData()
+
+		    fx:SetOrigin(trace.HitPos)
+		    fx:SetSurfaceProp(trace.SurfaceProps)
+		    fx:SetStart(trace.StartPos)
+		    fx:SetHitBox(trace.HitBox)
+		    fx:SetDamageType(DMG_CLUB)
+		    fx:SetEntity(trace.Entity)
+
+		    local clr = trace.Entity:GetBloodColor()
+		    if clr then
+		    	fx:SetColor(clr)
+		    else
+		    	local bloodmatclr = {
+			    [MAT_FLESH] = BLOOD_COLOR_RED,
+			    [MAT_BLOODYFLESH] = BLOOD_COLOR_RED,
+			    [MAT_ALIENFLESH] = BLOOD_COLOR_YELLOW,
+			    [MAT_ANTLION] = BLOOD_COLOR_ANTLION
+		    	}
+		    	fx:SetColor(bloodmatclr[trace.MatType] or DONT_BLEED)
+		    end
+
+		    util.Effect("Impact", fx)
 	    	    entity:TakeDamageInfo(dmg)
 	    	    if hitmaterials[trace.MatType] then
-
+			util.Effect("BloodImpact", fx)
 			local function sound()
     			    if SERVER then
     			        local extrasound = ents.Create("base_gmodentity")
@@ -120,7 +144,7 @@ function SWEP:PrimaryAttack()
     			        extrasound:Remove()
     			    end
 			end
-		
+		    
 	    	    randsound = math.random(1, 4)
 	    	    if randsound == 1 then
 	    	        self:EmitSound("ambient/machines/slicer1.wav", 50, 100, 1, CHAN_AUTO)
