@@ -102,6 +102,7 @@ function SWEP:PrimaryAttack()
 	bullet.Num = 1
 	bullet.Force = 5
 	bullet.Dir = self:GetOwner():GetAimVector()
+	
 	bullet.Src = self:GetOwner():GetShootPos()
 	bullet.Spread = Vector(AccuracyMeter, AccuracyMeter, AccuracyMeter)
 	AccuracyMeter = math.Clamp(AccuracyMeter + 0.0075, 0, 0.035)
@@ -180,7 +181,7 @@ function SWEP:Reload()
 	    if canchamber == 1 and canceled == 0 then
 	        self:SendWeaponAnim(ACT_VM_DRAW)
 		canads = 1
-		if SERVER then
+		if SERVER and IsValid(self) and IsValid(self:GetOwner()) then
 		    self:GetOwner():CrosshairEnable()
 		    self:GetOwner():SprintEnable()
 		end

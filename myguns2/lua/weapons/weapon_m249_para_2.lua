@@ -170,8 +170,8 @@ function SWEP:Reload()
     	timer.Simple(3, function()
 	    if canchamber == 1 and canceled == 0 then
 		canads = 1
-		if SERVER then
-	    	    self:GetOwner():CrosshairEnable()
+		if SERVER and IsValid(self) and IsValid(self:GetOwner()) then
+		    self:GetOwner():CrosshairEnable()
 		    self:GetOwner():SprintEnable()
 		end
 		sprinton = 1
