@@ -316,9 +316,9 @@ function SWEP:Think()
 
 	local eyeangles = self:GetOwner():EyeAngles()
 
-	self.aimoffset.pitch = Lerp(0.035, self.aimoffset.pitch, 0)
-	self.aimoffset.yaw = Lerp(0.035, self.aimoffset.yaw, 0)
-	self.aimoffset.roll = Lerp(0.035, self.aimoffset.roll, 0)
+	self.aimoffset.pitch = Lerp(3.5 * FrameTime(), self.aimoffset.pitch, 0)
+	self.aimoffset.yaw = Lerp(3.5 * FrameTime(), self.aimoffset.yaw, 0)
+	self.aimoffset.roll = Lerp(3.5 * FrameTime(), self.aimoffset.roll, 0)
 
 	turn = math.Approach(turn, 2.25, 5 * FrameTime())
 	moveside = math.Approach(moveside, -6.62, 10 * FrameTime())
