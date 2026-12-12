@@ -101,6 +101,11 @@ function SWEP:PrimaryAttack()
 	self:SetNextPrimaryFire(CurTime() + 1.25)
 	return
     end
+    if self:GetSequenceActivity(self:GetSequence()) == 183 and CLIENT then
+	reloading = 0
+	self:SetNextPrimaryFire(CurTime() + 1.25)
+	return
+    end
     if self:Clip1() < 1 then
 	self:EmitSound("weapons/shotgun/shotgun_empty.wav", 50, 100, 1, CHAN_WEAPON)
 	self:SetNextPrimaryFire(CurTime() + 0.1)
