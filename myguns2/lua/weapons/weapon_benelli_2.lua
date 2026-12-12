@@ -99,7 +99,6 @@ end
 
 -- shoot
 function SWEP:PrimaryAttack()
-    print(self:GetSequenceActivity(self:GetSequence()))
     if reloading == 1 then
 	reloading = 0
 	self:SetNextPrimaryFire(CurTime() + 1.25)
