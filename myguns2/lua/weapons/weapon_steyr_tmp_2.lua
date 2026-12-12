@@ -44,11 +44,13 @@ if CLIENT then
 end
 
 local function ResetAimAngles(wp, plr)
-    util.AddNetworkString("resetaimangles")
-    net.Start("resetaimangles")
-    net.WriteEntity(wp)
-    net.WritePlayer(plr)
-    net.Broadcast()
+    if SERVER then
+    	util.AddNetworkString("resetaimangles")
+    	net.Start("resetaimangles")
+    	net.WriteEntity(wp)
+    	net.WritePlayer(plr)
+    	net.Broadcast()
+    end
 end
 
 -- spawnmenu
