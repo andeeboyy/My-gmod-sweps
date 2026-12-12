@@ -50,7 +50,7 @@ local function playsoundent(ent, soundname, sndlevel, pitch, vol, channel, dsp, 
 	if IsFirstTimePredicted() then
 	    extrasound:EmitSound(soundname, sndlevel, pitch, vol, dsp, filter)
 	end
-	timer.Simple(SoundDuration(soundname) + 1, function()
+	timer.Simple((SoundDuration(soundname) * 100) / pitch, function()
 	    if IsValid(extrasound) then
     	    	extrasound:Remove()
 	    end

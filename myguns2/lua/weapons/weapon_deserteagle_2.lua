@@ -47,6 +47,24 @@ local function ResetAimAngles(wp, plr)
     end
 end
 
+local function playsoundent(ent, soundname, sndlevel, pitch, vol, channel, dsp, filter)
+    if SERVER then
+    	local extrasound = ents.Create("base_gmodentity")
+    	extrasound:Spawn()
+	extrasound:SetNoDraw(true)
+	extrasound:SetPos(ent:WorldSpaceCenter())
+	extrasound:SetParent(ent)
+	if IsFirstTimePredicted() then
+	    extrasound:EmitSound(soundname, sndlevel, pitch, vol, dsp, filter)
+	end
+	timer.Simple((SoundDuration(soundname) * 100) / pitch, function()
+	    if IsValid(extrasound) then
+    	    	extrasound:Remove()
+	    end
+	end)
+    end
+end
+
 -- spawnmenu
 
 SWEP.Spawnable = true
@@ -122,15 +140,8 @@ function SWEP:PrimaryAttack()
     self:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
     self:GetOwner():SetAnimation(PLAYER_ATTACK1)
     self:EmitSound("weapons/357/357_fire2.wav", 140, 75, 1, CHAN_WEAPON)
-    if SERVER then
-    	local extrasound = ents.Create("base_gmodentity")
-    	extrasound:Spawn()
-    	extrasound:SetPos(self:GetOwner():GetShootPos())
-	if IsFirstTimePredicted() then
-    	    extrasound:EmitSound("weapons/explode5.wav", 140, 75, 1, CHAN_WEAPON)
-	end
-    	extrasound:Remove()
-    end
+    playsoundent(self, "weapons/explode5.wav", 140, 75, 1, CHAN_WEAPON)
+
     self:SetNextPrimaryFire(CurTime() + 0.125)
     self:TakePrimaryAmmo(1)
     if !self:GetOwner():IsNPC() then

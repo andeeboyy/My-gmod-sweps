@@ -47,7 +47,9 @@ local hitmaterials = {
 }
 -- shoot
 function SWEP:PrimaryAttack()
-    hook.Remove("Tick", "follow")
+    if IsValid(self.follow) then
+    	hook.Remove("Think", self.follow)
+    end
     timer.Simple(0.1, function()
 	if canfire == 0 then return end
 	    local tracepara = {}
@@ -181,10 +183,10 @@ function SWEP:PrimaryAttack()
 		end
 
 		if ((entity:IsRagdoll() or entity:GetClass() == "prop_physics" or entity:IsWeapon()) and IsValid(entity:GetPhysicsObject()) and entity:GetPhysicsObject():GetMass() < 100) then
-    	    	    local follow = ents.Create("base_gmodentity")
-    	    	    follow:Spawn()
-	    	    follow:SetNoDraw(true)
-	    	    follow:SetPos(self:GetOwner():EyeAngles():Forward() * 100)
+    	    	    self.follow = ents.Create("base_gmodentity")
+    	    	    self.follow:Spawn()
+	    	    self.follow:SetNoDraw(true)
+	    	    self.follow:SetPos(self:GetOwner():EyeAngles():Forward() * 100)
 
 		    
 		    local entdir = entity:GetAngles()
@@ -198,14 +200,14 @@ function SWEP:PrimaryAttack()
 		    if randsound == 3 and !hitmaterials[trace.MatType] then
 		    	self:EmitSound("physics/metal/sawblade_stick3.wav", 110, 100, 1, CHAN_AUTO)
 	 	    end
-		    hook.Add("Tick", "follow", function()
+		    hook.Add("Think", self.follow, function()
 
 			
 
 			if IsValid(entity) and IsValid(entity:GetPhysicsObjectNum(trace.PhysicsBone)) and ragdollmass(entity) < 50 then
 
-	    	    	    follow:SetPos(self:GetOwner():EyeAngles():Forward() * 100 + self:GetOwner():GetShootPos())
-			    follow:SetAngles(self:GetOwner():EyeAngles())
+	    	    	    self.follow:SetPos(self:GetOwner():EyeAngles():Forward() * 100 + self:GetOwner():GetShootPos())
+			    self.follow:SetAngles(self:GetOwner():EyeAngles())
 
 
 			
@@ -214,31 +216,31 @@ function SWEP:PrimaryAttack()
 			
 
 		    	    local pushpoint = physobj:GetPos()
-		    	    local pushvector = (follow:GetPos() - pushpoint) * 250
+		    	    local pushvector = (self.follow:GetPos() - pushpoint) * 250
 
 			    physobj:ApplyForceCenter(pushvector)
 
 			    physobj:AddVelocity(physobj:GetVelocity() * -0.5)
 
 			    if self:GetOwner():KeyDown(IN_ATTACK2) then
-			    	if IsValid(follow) then
-				    follow:Remove()
+			    	if IsValid(self.follow) then
+				    self.follow:Remove()
 			    	end
-			    	hook.Remove("Tick", "follow")
+			    	hook.Remove("Tick", "self.follow")
 			    end
 
-			    if !IsValid(follow) or follow:GetPos():Distance(physobj:GetPos()) > 100 then
-			    	hook.Remove("Tick", "follow")
-			    	if IsValid(follow) then
-				    follow:Remove()
+			    if !IsValid(self.follow) or self.follow:GetPos():Distance(physobj:GetPos()) > 100 then
+			    	hook.Remove("Tick", "self.follow")
+			    	if IsValid(self.follow) then
+				    self.follow:Remove()
 			    	end
 			    end
 
 			else
-			    if IsValid(follow) then
-				follow:Remove()
+			    if IsValid(self.follow) then
+				self.follow:Remove()
 			    end
-			    hook.Remove("Tick", "follow")
+			    hook.Remove("Think", "self.follow")
 			end
 		    end)
 		end
@@ -262,7 +264,7 @@ function SWEP:Deploy()
     return true
 end
 function SWEP:Holster()
-    hook.Remove("Tick", "follow")
+    hook.Remove("Tick", "self.follow")
     canfire = 0
     return true
 end
