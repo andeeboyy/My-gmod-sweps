@@ -28,6 +28,30 @@ local shot = 0
 
 local auto = 1
 
+if CLIENT then
+    net.Receive("resetaimangles", function()
+	local wep = net.ReadEntity()
+	local plr = net.ReadPlayer()
+	if plr == LocalPlayer() then
+
+	    local wpn = LocalPlayer():GetActiveWeapon()
+	
+	    if wpn == wep and wpn.aimoffset ~= nil then
+	    	wpn.aimoffset = Angle(0, 0, 0)
+	    end
+	end
+    end)
+end
+
+local function ResetAimAngles(wp, plr)
+    util.AddNetworkString("resetaimangles")
+    net.Start("resetaimangles")
+    net.WriteEntity(wp)
+    net.WritePlayer(plr)
+    net.Broadcast()
+end
+
+
 -- spawnmenu
 
 SWEP.Spawnable = true
@@ -67,6 +91,8 @@ SWEP.Secondary.Ammo        = "none"
 -- anim
 function SWEP:Initialize()
     self:SetDeploySpeed(0.8)
+    self.aimoffset = Angle(0, 0, 0)
+    self.aimspeed = Angle(0, 0, 0)
     self:SetHoldType("revolver")
 end
 
@@ -118,7 +144,14 @@ function SWEP:PrimaryAttack()
 	bullet.Tracer = 0
 	bullet.Num = 1
 	bullet.Force = 2
-	bullet.Dir = self:GetOwner():GetAimVector()
+
+	if self.aimoffset == nil then
+	    self.aimoffset = Angle(0, 0, 0)
+	end
+	local shootangles = self:GetOwner():EyeAngles() - self.aimoffset * 2
+	shootangles.yaw = self:GetOwner():EyeAngles().yaw + self.aimoffset.yaw * 2
+	bullet.Dir = shootangles:Forward()
+
 	bullet.Src = self:GetOwner():GetShootPos()
 	bullet.Spread = Vector(AccuracyMeter, AccuracyMeter, AccuracyMeter)
 	AccuracyMeter = math.Clamp(AccuracyMeter + 0.008, 0, 0.05)
@@ -175,7 +208,6 @@ function SWEP:Reload()
     if self:Clip1() < self:GetMaxClip1() then
 	if SERVER then
 	    self:GetOwner():SprintDisable()
-	    self:GetOwner():CrosshairDisable()
 	end
 	self:SetHoldType("revolver")
 	sprinton = 0
@@ -199,7 +231,6 @@ function SWEP:Reload()
 	    if candothing == 1 then
 		canads = 1
 		if SERVER and IsValid(self) and IsValid(self:GetOwner()) then
-		    self:GetOwner():CrosshairEnable()
 		    self:GetOwner():SprintEnable()
 		end
 		sprinton = 1
@@ -221,9 +252,6 @@ function SWEP:Think()
 	moveside = -4
 	movevertical = 2
 	turn = 0
-	if SERVER then
-	    self:GetOwner():CrosshairDisable()
-	end
     end
  
     if self:GetOwner():KeyReleased(IN_ATTACK2) or self:GetOwner():KeyPressed(IN_SPEED) then
@@ -231,9 +259,6 @@ function SWEP:Think()
 	ads = 0
 
 	self:GetOwner():SetFOV(0, 0.25, self)
-	if SERVER then
-	    self:GetOwner():CrosshairEnable()
-	end
 	if !self:GetOwner():KeyDown(IN_SPEED) and canads == 1 then
 	    self:EmitSound("player/footsteps/sand4.wav", 50, 100, 1, CHAN_BODY)
 	    moveside = -5.755
@@ -254,6 +279,13 @@ function SWEP:Think()
     end
 
     if self:GetOwner():KeyDown(IN_ATTACK2) and ads == 1 and !self:GetOwner():KeyDown(IN_SPEED) then
+
+	local eyeangles = self:GetOwner():EyeAngles()
+
+	self.aimoffset.pitch = Lerp(0.05, self.aimoffset.pitch, 0)
+	self.aimoffset.yaw = Lerp(0.05, self.aimoffset.yaw, 0)
+	self.aimoffset.roll = Lerp(0.05, self.aimoffset.roll, 0)
+
 	turn = math.Approach(turn, 0, 5 * FrameTime())
 	moveside = math.Approach(moveside, -5.755, 10 * FrameTime())
 	movevertical = math.Approach(movevertical, 3, 5 * FrameTime())
@@ -269,6 +301,29 @@ function SWEP:Think()
 	    turn = math.Approach(turn, 0, 10 * FrameTime())
 	end
     end
+
+    if self.aimoffset == nil then 
+	self.aimoffset = Angle(0, 0, 0)
+	return
+    end
+    local eyeangles = self:GetOwner():EyeAngles()
+
+    eyeangles.pitch = eyeangles.pitch
+    eyeangles.yaw = eyeangles.yaw
+    eyeangles.roll = eyeangles.roll
+
+    if self.lastaimangles ~= nil then
+	self.aimspeed.pitch = math.AngleDifference(self.lastaimangles.pitch, eyeangles.pitch)
+	self.aimspeed.yaw = math.AngleDifference(self.lastaimangles.yaw, eyeangles.yaw) * -1
+	self.aimspeed.roll = math.AngleDifference(self.lastaimangles.roll, eyeangles.roll)
+    end
+    self.lastaimangles = eyeangles
+    self.aimoffset = self.aimoffset + self.aimspeed * 0.25
+    local function clamp(value)
+	local clampvalue = math.Clamp(value, -15, 15)
+	return clampvalue
+    end
+    self.aimoffset = Angle(clamp(self.aimoffset.pitch), clamp(self.aimoffset.yaw), clamp(self.aimoffset.roll))
 end
 
 
@@ -278,6 +333,15 @@ function SWEP:Deploy()
 	self:Remove()
 	return
     end
+
+    self.aimoffset = Angle(0, 0, 0)
+    ResetAimAngles(self, self:GetOwner())
+    self.aimspeed = Angle(0, 0, 0)
+
+    if SERVER then
+    	self:GetOwner():CrosshairDisable()
+    end
+
     self:SetHoldType("revolver")
     return true
 end
@@ -290,7 +354,9 @@ function SWEP:GetViewModelPosition(pos, ang)
 
     	pos = pos + ang:Right() * moveside + ang:Up() * movevertical + ang:Forward() * -7.5
 
-	ang:RotateAroundAxis(ang:Right(), turn)
+	ang:RotateAroundAxis(ang:Right(), turn + self.aimoffset.pitch)
+
+	ang:RotateAroundAxis(ang:Up(), self.aimoffset.yaw)
 
     	return pos, ang
     else
@@ -308,7 +374,9 @@ function SWEP:GetViewModelPosition(pos, ang)
 
     	    pos = pos + ang:Right() * moveside + ang:Up() * movevertical + ang:Forward() * -7.5
 
-	    ang:RotateAroundAxis(ang:Right(), turn)
+	    ang:RotateAroundAxis(ang:Right(), turn + self.aimoffset.pitch)
+
+	    ang:RotateAroundAxis(ang:Up(), self.aimoffset.yaw)
 
     	    return pos, ang
 	end
@@ -316,7 +384,9 @@ function SWEP:GetViewModelPosition(pos, ang)
 
     	pos = pos + ang:Right() * moveside + ang:Up() * movevertical + ang:Forward() * -7.5
 
-	ang:RotateAroundAxis(ang:Right(), turn)
+	ang:RotateAroundAxis(ang:Right(), turn + self.aimoffset.pitch)
+
+	ang:RotateAroundAxis(ang:Up(), self.aimoffset.yaw)
 
     	return pos, ang
     end
