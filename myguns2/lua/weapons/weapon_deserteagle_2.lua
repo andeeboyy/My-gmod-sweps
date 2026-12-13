@@ -282,6 +282,12 @@ function SWEP:Think()
 	return clampvalue
     end
     self.aimoffset = Angle(clamp(self.aimoffset.pitch), clamp(self.aimoffset.yaw), clamp(self.aimoffset.roll))
+    if IsValid(self) and IsValid(self:GetOwner()) then
+    	local arm = self:GetOwner():LookupBone("ValveBiped.Bip01_R_UpperArm")
+	if arm and SERVER then
+	    self:GetOwner():ManipulateBoneAngles(arm, Angle(0, self.aimoffset.yaw * -0.65 + self.aimoffset.pitch * -3, self.aimoffset.yaw * -4))
+	end
+    end
 end
 
 function SWEP:Deploy()
@@ -308,6 +314,13 @@ function SWEP:Holster()
     	    self:GetOwner():SprintEnable()
 	end
     end
+    if IsValid(self) and IsValid(self:GetOwner()) then
+    	local arm = self:GetOwner():LookupBone("ValveBiped.Bip01_R_UpperArm")
+	if arm and SERVER then
+	    self:GetOwner():ManipulateBoneAngles(arm, Angle(0, 0, 0))
+	end
+    end
+
     self:GetOwner():SetFOV(0, 0, self)
     movevertical = 0
     moveside = 0

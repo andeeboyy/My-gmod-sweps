@@ -280,6 +280,14 @@ function SWEP:Holster()
     	self:GetOwner():SprintEnable()
 	self:GetOwner():CrosshairEnable()
     end
+
+    if IsValid(self) and IsValid(self:GetOwner()) then
+    	local arm = self:GetOwner():LookupBone("ValveBiped.Bip01_R_UpperArm")
+	if arm and SERVER then
+	    self:GetOwner():ManipulateBoneAngles(arm, Angle(0, 0, 0))
+	end
+    end
+
     self:GetOwner():SetFOV(0, 0, self)
     canads = 1
     movevertical = 0
@@ -413,6 +421,12 @@ function SWEP:Think()
 	return clampvalue
     end
     self.aimoffset = Angle(clamp(self.aimoffset.pitch), clamp(self.aimoffset.yaw), clamp(self.aimoffset.roll))
+    if IsValid(self) and IsValid(self:GetOwner()) then
+    	local arm = self:GetOwner():LookupBone("ValveBiped.Bip01_R_UpperArm")
+	if arm and SERVER then
+	    self:GetOwner():ManipulateBoneAngles(arm, Angle(0, self.aimoffset.yaw * -0.65 + self.aimoffset.pitch * -3, self.aimoffset.yaw * -2))
+	end
+    end
 end
 
 local spronetime = 1
