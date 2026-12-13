@@ -416,7 +416,7 @@ function SWEP:Think()
     if IsValid(self) and IsValid(self:GetOwner()) then
     	local arm = self:GetOwner():LookupBone("ValveBiped.Bip01_R_UpperArm")
 	if arm and SERVER then
-	    self:GetOwner():ManipulateBoneAngles(arm, Angle(0, self.aimoffset.yaw * -0.65 + self.aimoffset.pitch * -3, self.aimoffset.yaw * -4))
+	    self:GetOwner():ManipulateBoneAngles(arm, Angle(0, self.aimoffset.yaw * -1 + self.aimoffset.pitch * -2, self.aimoffset.yaw * -4 + self.aimoffset.pitch * 2))
 	end
     end
 end
