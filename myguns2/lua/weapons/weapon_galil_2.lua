@@ -148,8 +148,11 @@ function SWEP:PrimaryAttack()
 	if self.aimoffset == nil then
 	    self.aimoffset = Angle(0, 0, 0)
 	end
-	local shootangles = self:GetOwner():EyeAngles() - self.aimoffset * 2
-	shootangles.yaw = self:GetOwner():EyeAngles().yaw + self.aimoffset.yaw * 2
+	local shootangles = self:GetOwner():EyeAngles()
+	shootangles:RotateAroundAxis(shootangles:Up(), self.aimoffset.yaw * 2)
+	shootangles:RotateAroundAxis(shootangles:Right(), self.aimoffset.pitch * 2)
+	shootangles:RotateAroundAxis(shootangles:Forward(), self.aimoffset.roll * 2)
+
 	bullet.Dir = shootangles:Forward()
 
 	bullet.Src = self:GetOwner():GetShootPos()

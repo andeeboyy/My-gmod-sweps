@@ -143,8 +143,11 @@ function SWEP:PrimaryAttack()
 	if self.aimoffset == nil then
 	    self.aimoffset = Angle(0, 0, 0)
 	end
-	local shootangles = self:GetOwner():EyeAngles() - self.aimoffset * 2
-	shootangles.yaw = self:GetOwner():EyeAngles().yaw + self.aimoffset.yaw * 2
+	local shootangles = self:GetOwner():EyeAngles()
+	shootangles:RotateAroundAxis(shootangles:Up(), self.aimoffset.yaw * 2)
+	shootangles:RotateAroundAxis(shootangles:Right(), self.aimoffset.pitch * 2)
+	shootangles:RotateAroundAxis(shootangles:Forward(), self.aimoffset.roll * 2)
+
 	bullet.Dir = shootangles:Forward()
 
 	bullet.Src = self:GetOwner():GetShootPos()
@@ -165,29 +168,6 @@ function SWEP:PrimaryAttack()
 	    self:GetOwner():SetEyeAngles(self:GetOwner():EyeAngles() + Angle(math.Rand(-50, -35), math.Rand(-35, 35), 0))
 	end
     end
-
-    if self.aimoffset == nil then 
-	self.aimoffset = Angle(0, 0, 0)
-	return
-    end
-    local eyeangles = self:GetOwner():EyeAngles()
-
-    eyeangles.pitch = eyeangles.pitch
-    eyeangles.yaw = eyeangles.yaw
-    eyeangles.roll = eyeangles.roll
-
-    if self.lastaimangles ~= nil then
-	self.aimspeed.pitch = math.AngleDifference(self.lastaimangles.pitch, eyeangles.pitch)
-	self.aimspeed.yaw = math.AngleDifference(self.lastaimangles.yaw, eyeangles.yaw) * -1
-	self.aimspeed.roll = math.AngleDifference(self.lastaimangles.roll, eyeangles.roll)
-    end
-    self.lastaimangles = eyeangles
-    self.aimoffset = self.aimoffset + self.aimspeed * 0.25
-    local function clamp(value)
-	local clampvalue = math.Clamp(value, -15, 15)
-	return clampvalue
-    end
-    self.aimoffset = Angle(clamp(self.aimoffset.pitch), clamp(self.aimoffset.yaw), clamp(self.aimoffset.roll))
 end
 
 function SWEP:SecondaryAttack()
