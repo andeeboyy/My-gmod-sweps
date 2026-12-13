@@ -53,18 +53,51 @@ local function ResetAimAngles(wp, plr)
     end
 end
 
-local function playsoundent(ent, soundname, sndlevel, pitch, vol, channel, dsp, filter)
+local function playsoundent(ent, soundname, sndlevel, pitch, vol, dsp, filter)
     if SERVER then
     	local extrasound = ents.Create("base_gmodentity")
     	extrasound:Spawn()
 	extrasound:SetNoDraw(true)
 	extrasound:SetPos(ent:WorldSpaceCenter())
-	extrasound:SetParent(ent)
-	if IsFirstTimePredicted() then
-	    extrasound:EmitSound(soundname, sndlevel, pitch, vol, dsp, filter)
+	hook.Add("Think", extrasound, function()
+	    if IsValid(ent) then
+	    	extrasound:SetPos(ent:WorldSpaceCenter() + (ent:WorldSpaceCenter() - extrasound:GetPos()))
+	    else
+		hook.Remove("Think", extrasound)
+		extrasound:Remove()
+	    end
+	end)
+	local snd = CreateSound(extrasound, soundname, filter)
+	    
+	if isnumber(pitch) then
+	    snd:ChangePitch(pitch)
+	else
+	    snd:ChangePitch(100)
 	end
+
+	if isnumber(volume) then
+	    snd:ChangeVolume(volume)
+	else
+	    snd:ChangeVolume(1)
+	end
+
+	if isnumber(sndlevel) then
+	    snd:SetSoundLevel(sndlevel)
+	else
+	    snd:ChangeVolume(75)
+	end
+
+	if isnumber(dsp) then
+	    snd:SetDSP(dsp)
+	else
+	    snd:SetDSP(1)
+	end
+
+	snd:Play()
 	timer.Simple((SoundDuration(soundname) * 100) / pitch, function()
 	    if IsValid(extrasound) then
+		hook.Remove("Think", extrasound)
+		snd:Stop()
     	    	extrasound:Remove()
 	    end
 	end)
