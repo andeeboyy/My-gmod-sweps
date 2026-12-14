@@ -66,7 +66,7 @@ local function playsoundent(ent, soundname, sndlevel, pitch, vol, dsp, filter)
 	    end
 	end)
 	local snd = CreateSound(extrasound, soundname, filter)
-	    
+	snd:Play()
 	if isnumber(pitch) then
 	    snd:ChangePitch(pitch)
 	else
@@ -91,29 +91,11 @@ local function playsoundent(ent, soundname, sndlevel, pitch, vol, dsp, filter)
 	    snd:SetDSP(1)
 	end
 
-	snd:Play()
+	
 	timer.Simple((SoundDuration(soundname) * 100) / pitch, function()
 	    if IsValid(extrasound) then
 		hook.Remove("Think", extrasound)
 		snd:Stop()
-    	    	extrasound:Remove()
-	    end
-	end)
-    end
-end
-
-local function playsoundent(ent, soundname, sndlevel, pitch, vol, channel, dsp, filter)
-    if SERVER then
-    	local extrasound = ents.Create("base_gmodentity")
-    	extrasound:Spawn()
-	extrasound:SetNoDraw(true)
-	extrasound:SetPos(ent:WorldSpaceCenter())
-	extrasound:SetParent(ent)
-	if IsFirstTimePredicted() then
-	    extrasound:EmitSound(soundname, sndlevel, pitch, vol, dsp, filter)
-	end
-	timer.Simple((SoundDuration(soundname) * 100) / pitch, function()
-	    if IsValid(extrasound) then
     	    	extrasound:Remove()
 	    end
 	end)

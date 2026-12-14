@@ -69,7 +69,7 @@ local function playsoundent(ent, soundname, sndlevel, pitch, vol, dsp, filter)
 	    end
 	end)
 	local snd = CreateSound(extrasound, soundname, filter)
-	    
+	snd:Play()
 	if isnumber(pitch) then
 	    snd:ChangePitch(pitch)
 	else
@@ -94,7 +94,7 @@ local function playsoundent(ent, soundname, sndlevel, pitch, vol, dsp, filter)
 	    snd:SetDSP(1)
 	end
 
-	snd:Play()
+	
 	timer.Simple((SoundDuration(soundname) * 100) / pitch, function()
 	    if IsValid(extrasound) then
 		hook.Remove("Think", extrasound)
@@ -197,7 +197,7 @@ function SWEP:PrimaryAttack()
     self:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
     self:GetOwner():SetAnimation(PLAYER_ATTACK1)
     self:EmitSound("weapons/ar2/fire1.wav", 140, 75, 1, CHAN_WEAPON)
-    playsoundent(self, "weapons/shotgun/shotgun_fire6.wav", 140, 100, 1, CHAN_WEAPON)
+    playsoundent(self, "weapons/shotgun/shotgun_fire6.wav", 140, 100, 0.1, CHAN_WEAPON)
 
     self:TakePrimaryAmmo(1)
     if !self:GetOwner():IsNPC() then

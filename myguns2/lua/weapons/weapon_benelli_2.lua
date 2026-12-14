@@ -66,7 +66,7 @@ local function playsoundent(ent, soundname, sndlevel, pitch, vol, dsp, filter)
 	    end
 	end)
 	local snd = CreateSound(extrasound, soundname, filter)
-	    
+	snd:Play()
 	if isnumber(pitch) then
 	    snd:ChangePitch(pitch)
 	else
@@ -91,7 +91,7 @@ local function playsoundent(ent, soundname, sndlevel, pitch, vol, dsp, filter)
 	    snd:SetDSP(1)
 	end
 
-	snd:Play()
+	
 	timer.Simple((SoundDuration(soundname) * 100) / pitch, function()
 	    if IsValid(extrasound) then
 		hook.Remove("Think", extrasound)
@@ -101,7 +101,6 @@ local function playsoundent(ent, soundname, sndlevel, pitch, vol, dsp, filter)
 	end)
     end
 end
-
 -- spawnmenu
 
 SWEP.Spawnable = true
@@ -190,7 +189,7 @@ function SWEP:PrimaryAttack()
     self:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
     self:GetOwner():SetAnimation(PLAYER_ATTACK1)
     self:EmitSound("weapons/shotgun/shotgun_fire6.wav", 140, 80, 1, CHAN_WEAPON)
-    playsoundent(self, "weapons/shotgun/shotgun_dbl_fire.wav", 140, 110, 1, CHAN_WEAPON)
+    playsoundent(self, "weapons/shotgun/shotgun_dbl_fire.wav", 140, 100, 1, CHAN_WEAPON)
 
     self:SetNextPrimaryFire(CurTime() + 0.125)
     self:TakePrimaryAmmo(1)
