@@ -143,7 +143,7 @@ function SWEP:PrimaryAttack()
 		    }
 		    fx:SetColor(bloodmatclr[trace.MatType] or DONT_BLEED)
 		end
-		util.Effect("Impact", fx)
+		
 
 	    	entity:TakeDamageInfo(dmg)
 		local function sound()
@@ -169,6 +169,7 @@ function SWEP:PrimaryAttack()
 		end
 	    	if hitmaterials[trace.MatType] then
 		    util.Effect("BloodImpact", fx)
+		    fx:SetDamageType(DMG_BULLET)
 	    	    randsound = math.random(1, 3)
 	    	    if randsound == 1 then
 	    	    	self:EmitSound("physics/flesh/flesh_strider_impact_bullet1.wav", 50, 100, 1, CHAN_AUTO)
@@ -197,7 +198,7 @@ function SWEP:PrimaryAttack()
 			sound2()
 	    	    end
 	    	end
-
+		util.Effect("Impact", fx)
 		function GetBoxVolume(minsize, maxsize)
 		    local boundsX = maxsize.x - minsize.x
 		    local boundsY = maxsize.y - minsize.y
