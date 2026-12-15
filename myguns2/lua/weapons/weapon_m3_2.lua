@@ -162,6 +162,9 @@ function SWEP:PrimaryAttack()
 	self:SetNextPrimaryFire(CurTime() + 0.1)
 	return
     end
+
+    if self:GetOwner():KeyDown(IN_SPEED) then return end
+
     timer.Simple(0.5, function()
 	if IsValid(self) and IsValid(self:GetOwner()) and self:GetOwner():GetActiveWeapon() == self then
 	    self:EmitSound("weapons/shotgun/shotgun_cock.wav", 140, 100, 1, CHAN_WEAPON)
@@ -411,15 +414,22 @@ function SWEP:Think()
 	    self:SetHoldType("rpg")
 	end
     else
-	self:SetHoldType("ar2")
-	if self:GetSequenceActivity(self:GetSequence()) == 183 and CLIENT then
-	    turn = math.Approach(turn, -35, 40 * FrameTime())
-	    moveside = math.Approach(moveside, -2, 5 * FrameTime())
-	    movevertical = math.Approach(movevertical, 5, 15 * FrameTime())
+	if self:GetOwner():KeyDown(IN_SPEED) or self:GetActivity() == 183 then
+	    moveside = math.Approach(moveside, -1, 5 * FrameTime())
+	    movevertical = math.Approach(movevertical, 6, 5 * FrameTime())
+	    movevertical = math.Approach(movevertical, 1, 5 * FrameTime())
+	    turn = math.Approach(turn, -10, 15 * FrameTime())
 	else
-	    turn = math.Approach(turn, 0, 25 * FrameTime())
-	    moveside = math.Approach(moveside, -5, 7.5 * FrameTime())
-	    movevertical = math.Approach(movevertical, 2, 3.5 * FrameTime())
+	    self:SetHoldType("ar2")
+	    if self:GetSequenceActivity(self:GetSequence()) == 183 and CLIENT then
+	    	turn = math.Approach(turn, -35, 40 * FrameTime())
+	    	moveside = math.Approach(moveside, -2, 5 * FrameTime())
+	    	movevertical = math.Approach(movevertical, 5, 15 * FrameTime())
+	    else
+	    	turn = math.Approach(turn, 0, 25 * FrameTime())
+	    	moveside = math.Approach(moveside, -5, 7.5 * FrameTime())
+	    	movevertical = math.Approach(movevertical, 2, 3.5 * FrameTime())
+	    end
 	end
     end
 

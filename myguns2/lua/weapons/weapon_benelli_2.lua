@@ -164,6 +164,9 @@ function SWEP:PrimaryAttack()
 	self:SetNextPrimaryFire(CurTime() + 0.1)
 	return
     end
+
+    if self:GetOwner():KeyDown(IN_SPEED) then return end
+
     local bullet = {}
 	bullet.Attacker = self:GetOwner()
 	bullet.Inflictor = self
