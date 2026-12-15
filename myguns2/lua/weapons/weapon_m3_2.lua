@@ -163,7 +163,9 @@ function SWEP:PrimaryAttack()
 	return
     end
     timer.Simple(0.5, function()
-	self:EmitSound("weapons/shotgun/shotgun_cock.wav", 140, 100, 1, CHAN_WEAPON)
+	if IsValid(self) and IsValid(self:GetOwner()) and self:GetOwner():GetActiveWeapon() == self then
+	    self:EmitSound("weapons/shotgun/shotgun_cock.wav", 140, 100, 1, CHAN_WEAPON)
+	end
     end)
     local bullet = {}
 	bullet.Attacker = self:GetOwner()
@@ -186,6 +188,7 @@ function SWEP:PrimaryAttack()
 	bullet.Src = self:GetOwner():GetShootPos()
 	bullet.Spread = Vector(AccuracyMeter, AccuracyMeter, AccuracyMeter)
     self:FireBullets(bullet)
+
     AccuracyMeter = math.Clamp(AccuracyMeter + 0.065, 0, 0.03)
     local vm = self:GetOwner():GetViewModel()
     if IsValid(vm) then
@@ -196,6 +199,9 @@ function SWEP:PrimaryAttack()
     playsoundent(self, "weapons/shotgun/shotgun_dbl_fire.wav", 140, 100, 1, CHAN_WEAPON)
 
     self:SetNextPrimaryFire(CurTime() + 1)
+
+    self.wait = CurTime() + 1
+
     self:TakePrimaryAmmo(1)
     if !self:GetOwner():IsNPC() then
     	if ads == 1 then
@@ -339,7 +345,14 @@ function SWEP:Think()
 
     if self:GetOwner():KeyPressed(IN_ATTACK2) and canads == 1 and !self:GetOwner():KeyDown(IN_SPEED) then
 	ads = 1
-	self:SetNextPrimaryFire(CurTime() + 0.25)
+	if self.wait then
+	    if self.wait < 0.25 + CurTime() then
+	    	self:SetNextPrimaryFire(CurTime() + 0.25)
+	    end
+	    self.wait = nil
+	else
+	    self:SetNextPrimaryFire(CurTime() + 0.25)
+	end
 	self:EmitSound("player/footsteps/sand1.wav", 50, 100, 1, CHAN_BODY)
 	self:GetOwner():SetFOV(70, 0.35, self)
 	moveside = -4.25
@@ -348,7 +361,14 @@ function SWEP:Think()
     end
  
     if self:GetOwner():KeyReleased(IN_ATTACK2) or self:GetOwner():KeyPressed(IN_SPEED) then
-	self:SetNextPrimaryFire(CurTime() + 0.35)
+	if self.wait then
+	    if self.wait < 0.35 + CurTime() then
+	    	self:SetNextPrimaryFire(CurTime() + 0.35)
+	    end
+	    self.wait = nil
+	else
+	    self:SetNextPrimaryFire(CurTime() + 0.35)
+	end
 	ads = 0
 	self:GetOwner():SetFOV(0, 0.25, self)
 	if !self:GetOwner():KeyDown(IN_SPEED) and canads == 1 then
@@ -391,21 +411,15 @@ function SWEP:Think()
 	    self:SetHoldType("rpg")
 	end
     else
-	if self:GetOwner():KeyDown(IN_SPEED) or self:GetActivity() == 183 then
-	    moveside = math.Approach(moveside, -1, 5 * FrameTime())
-	    movevertical = math.Approach(movevertical, 1, 5 * FrameTime())
-	    turn = math.Approach(turn, -10, 15 * FrameTime())
+	self:SetHoldType("ar2")
+	if self:GetSequenceActivity(self:GetSequence()) == 183 and CLIENT then
+	    turn = math.Approach(turn, -35, 40 * FrameTime())
+	    moveside = math.Approach(moveside, -2, 5 * FrameTime())
+	    movevertical = math.Approach(movevertical, 5, 15 * FrameTime())
 	else
-	    self:SetHoldType("ar2")
-	    if self:GetSequenceActivity(self:GetSequence()) == 183 and CLIENT then
-	    	turn = math.Approach(turn, -35, 40 * FrameTime())
-	    	moveside = math.Approach(moveside, -2, 5 * FrameTime())
-	    	movevertical = math.Approach(movevertical, 5, 15 * FrameTime())
-	    else
-	    	turn = math.Approach(turn, 0, 25 * FrameTime())
-	    	moveside = math.Approach(moveside, -5, 7.5 * FrameTime())
-	    	movevertical = math.Approach(movevertical, 2, 3.5 * FrameTime())
-	    end
+	    turn = math.Approach(turn, 0, 25 * FrameTime())
+	    moveside = math.Approach(moveside, -5, 7.5 * FrameTime())
+	    movevertical = math.Approach(movevertical, 2, 3.5 * FrameTime())
 	end
     end
 
