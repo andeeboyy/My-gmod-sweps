@@ -399,7 +399,7 @@ function SWEP:Think()
     else
 	if self:GetOwner():KeyDown(IN_SPEED) then
 	    moveside = math.Approach(moveside, -1, 5 * FrameTime())
-	    movevertical = math.Approach(movevertical, 6, 5 * FrameTime())
+	    movevertical = math.Approach(movevertical, 1, 5 * FrameTime())
 	    turn = math.Approach(turn, -10, 15 * FrameTime())
 	    turnhorizontal = math.Approach(turnhorizontal, 0, 10 * FrameTime())
 	else

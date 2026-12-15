@@ -187,7 +187,10 @@ function SWEP:PrimaryAttack()
 	bullet.Spread = Vector(AccuracyMeter, AccuracyMeter, AccuracyMeter)
     self:FireBullets(bullet)
     AccuracyMeter = math.Clamp(AccuracyMeter + 0.065, 0, 0.03)
-    self:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
+    local vm = self:GetOwner():GetViewModel()
+    if IsValid(vm) then
+    	self:GetOwner():GetViewModel():SendViewModelMatchingSequence(2)
+    end
     self:GetOwner():SetAnimation(PLAYER_ATTACK1)
     self:EmitSound("weapons/shotgun/shotgun_fire7.wav", 140, 80, 1, CHAN_WEAPON)
     playsoundent(self, "weapons/shotgun/shotgun_dbl_fire.wav", 140, 100, 1, CHAN_WEAPON)
@@ -390,13 +393,19 @@ function SWEP:Think()
     else
 	if self:GetOwner():KeyDown(IN_SPEED) or self:GetActivity() == 183 then
 	    moveside = math.Approach(moveside, -1, 5 * FrameTime())
-	    movevertical = math.Approach(movevertical, 6, 5 * FrameTime())
+	    movevertical = math.Approach(movevertical, 1, 5 * FrameTime())
 	    turn = math.Approach(turn, -10, 15 * FrameTime())
 	else
 	    self:SetHoldType("ar2")
-	    turn = math.Approach(turn, 0, 10 * FrameTime())
-	    moveside = math.Approach(moveside, -5, 7.5 * FrameTime())
-	    movevertical = math.Approach(movevertical, 2, 3.5 * FrameTime())
+	    if self:GetSequenceActivity(self:GetSequence()) == 183 and CLIENT then
+	    	turn = math.Approach(turn, -35, 40 * FrameTime())
+	    	moveside = math.Approach(moveside, -2, 5 * FrameTime())
+	    	movevertical = math.Approach(movevertical, 5, 15 * FrameTime())
+	    else
+	    	turn = math.Approach(turn, 0, 25 * FrameTime())
+	    	moveside = math.Approach(moveside, -5, 7.5 * FrameTime())
+	    	movevertical = math.Approach(movevertical, 2, 3.5 * FrameTime())
+	    end
 	end
     end
 
@@ -467,9 +476,7 @@ function SWEP:GetViewModelPosition(pos, ang)
     	    return pos, ang
 	end
 	spronetime = 1
-
 	
-
     	pos = pos + ang:Right() * moveside + ang:Up() * movevertical + ang:Forward() * -13.5
 
 	ang:RotateAroundAxis(ang:Right(), turn + self.aimoffset.pitch)
