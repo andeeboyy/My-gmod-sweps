@@ -404,7 +404,9 @@ function SWEP:SecondaryAttack()
 end
 
 function SWEP:Deploy()
-    self:GetOwner():SprintEnable()
+    if SERVER then
+    	self:GetOwner():SprintEnable()
+    end
     if dropped > 0 then
 	timer.Simple(0, function()
 	    if IsValid(self) and IsValid(self:GetOwner()) then
