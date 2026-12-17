@@ -187,10 +187,33 @@ function SWEP:PrimaryAttack()
 	    local ent = ents.Create("prop_physics")
 
 	    ent:SetPos(prop:GetPos() + entoffset)
-	    ent:SetModel("models/props_debris/physics_debris_rock1.mdl")
+
+	    local rand = math.random(1, 3)
+
+	    if rand == 1 then
+	       ent:SetModel("models/props_debris/concrete_chunk03a.mdl")
+	    end
+	    if rand == 2 then
+	       ent:SetModel("models/props_debris/concrete_chunk04a.mdl")
+	    end
+	    if rand == 3 then
+	       ent:SetModel("models/props_debris/concrete_chunk05g.mdl")
+	    end
+
 	    util.SpriteTrail(ent, 0, Color(25, 25, 25), true, 10, 30, 2, 0.004, "materials/sprites/smoke")
 
 	    ent:Spawn()
+
+	    local entwoosh = ent:GetPhysicsObject()
+    	    if IsValid(entwoosh) then
+	    	entwoosh:Wake()
+		entwoosh:SetMaterial("Rock")
+
+	    	local entspin = Vector(math.random(-100, 100), math.random(-100, 100), math.random(-100, 100))
+            	entwoosh:AddAngleVelocity(entspin)
+
+
+	    end
 
 	    timer.Simple(math.Rand(10, 15), function()
 		if IsValid(ent) then
@@ -202,59 +225,53 @@ function SWEP:PrimaryAttack()
 	    end
 	end
 	for i = 1, math.random(25, 50) do
-	    	local randscale = math.Rand(0.1, 1)
-	    	local randmass = randscale * 10
-	    	local debrisoffset = Vector(math.Rand(-50, 50), math.Rand(-50, 50), math.Rand(0, 50))
-	    	local debris = ents.Create("prop_physics")
-	    	debris:SetKeyValue("modelscale", randscale)
-	    	debris:SetPos(prop:GetPos() + debrisoffset)
-	    	local rand = math.random(1, 3)
-	    	if rand == 1 then
-	           debris:SetModel("models/props_debris/physics_debris_rock1.mdl")
-	    	end
-	    	if rand == 2 then
-	           debris:SetModel("models/props_debris/physics_debris_rock5.mdl")
-	    	end
-	    	if rand == 3 then
-	           debris:SetModel("models/props_debris/physics_debris_rock7.mdl")
-	    	end
-	    	debris:Spawn()
-	    	local debriswoosh = debris:GetPhysicsObject()
-    	    	if IsValid(debriswoosh) then
-	    	    debriswoosh:Wake()
-		    debriswoosh:SetMass(randmass)
-		    timer.Simple(0.1, function()
-		    	if IsValid(debriswoosh) then
-		    	    debriswoosh:SetMass(1)
-		    	end
-	            end)
-	    	    local debrisspin = Vector(math.random(-1000, 1000), math.random(-1000, 1000), math.random(-1000, 1000))
-            	    debriswoosh:AddAngleVelocity(debrisspin)
-
-	    	    timer.Simple(math.Rand(5, 15), function()
-		    	if IsValid(debris) then
-		    	    debris:Remove()
-		    	end
-
-	    	    end)
-	    	    if !prop:VisibleVec(debris:GetPos()) then
-	    		debris:Remove()
-	            end
-	    	end
+	    local debrisoffset = Vector(math.Rand(-50, 50), math.Rand(-50, 50), math.Rand(0, 50))
+	    local debris = ents.Create("prop_physics")
+	    debris:SetPos(prop:GetPos() + debrisoffset)
+	    local rand = math.random(1, 3)
+	    if rand == 1 then
+	       debris:SetModel("models/props_debris/concrete_chunk03a.mdl")
 	    end
+	    if rand == 2 then
+	       debris:SetModel("models/props_debris/concrete_chunk04a.mdl")
+	    end
+	    if rand == 3 then
+	       debris:SetModel("models/props_debris/concrete_chunk05g.mdl")
+	    end
+	    debris:Spawn()
+
+
+	    local debriswoosh = debris:GetPhysicsObject()
+    	    if IsValid(debriswoosh) then
+	    	debriswoosh:Wake()
+		debriswoosh:SetMaterial("Rock")
+
+	    	local debrisspin = Vector(math.random(-1000, 1000), math.random(-1000, 1000), math.random(-1000, 1000))
+            	debriswoosh:AddAngleVelocity(debrisspin)
+
+
+	    end
+
+	    timer.Simple(math.Rand(5, 15), function()
+		if IsValid(debris) then
+		    debris:Remove()
+		end
+	    end)
+
+	    if !prop:VisibleVec(debris:GetPos()) then
+	    	debris:Remove()
+	    end
+	end
+
 	    local offset = Vector(0, 0, 100)
-	    ParticlePlayNet("striderbuster_explode_smoke", prop:GetPos() + offset, Angle(0, 0, 0))
-	    for i = 1, 10 do
-	    	ParticlePlayNet("striderbuster_explode_dummy_parts", prop:GetPos() + offset, Angle(math.Rand(0, 360), math.Rand(0, 360), math.Rand(0, 360)))
-	    end
-	    ParticlePlayNet("striderbuster_break_d", prop:GetPos() + offset, Angle(0, 0, 0))
-	    ParticlePlayNet("striderbuster_break_e", prop:GetPos() + offset, Angle(0, 0, 0))
-	    ParticlePlayNet("striderbuster_break_b", prop:GetPos() + offset, Angle(0, 0, 0))
-	    ParticlePlayNet("striderbuster_break_explode", prop:GetPos() + offset, Angle(0, 0, 0))
 
-	    local cloud = ents.Create("ar2explosion")
-	    cloud:SetPos(prop:GetPos())
-	    cloud:Spawn()
+	    local fx = EffectData()
+	    fx:SetOrigin(prop:GetPos() + offset)
+	    fx:SetScale(1.25)
+
+	    util.Effect("boomflash", fx)
+
+	    util.Effect("boom", fx)
 
 	    local postracepara = {}
 	    postracepara.start = prop:WorldSpaceCenter()
@@ -277,18 +294,12 @@ function SWEP:PrimaryAttack()
 
 	        local surfpos = trace.HitPos
 	        if trace.Hit then
-	    	    ParticlePlayNet("striderbuster_break_d", surfpos, Angle(0, 0, 0))
+		    local dustfx = EffectData()
+		    dustfx:SetOrigin(surfpos)
+	    	    util.Effect("boomdust", dustfx)
 	        end
     	    end
 
-	    for i = 1, math.random(15, 30) do
-	    	local angle = Angle(math.Rand(-180, 180), math.Rand(-180, 180), math.Rand(-180, 180))
-	    	local vector = angle:Forward() * math.Rand(100, 750) + prop:GetPos()
-	    	local time = vector:Distance(prop:GetPos()) / 5000
-	    	timer.Simple(time, function()
-	    	    ParticlePlayNet("striderbuster_explode_dummy_core", vector, Angle(0, 0, 0))
-	    	end)
-	    end
 
 	    local randompicker = math.random(1, 4)
 	    if randompicker == 1 and IsFirstTimePredicted() then
