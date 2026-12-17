@@ -195,7 +195,7 @@ function SWEP:PrimaryAttack()
         idletime = CurTime() + 0.25
         self:GetOwner():SetAnimation(PLAYER_ATTACK1)
         self:EmitSound("weapons/smg1/smg1_fire1.wav", 140, 80, 1, CHAN_WEAPON)
-    	playsoundent(self, "weapons/shotgun/shotgun_fire6.wav", 140, 125, 1, CHAN_WEAPON)
+    	playsoundent(self, "weapons/shotgun/shotgun_fire6.wav", 140, 125, 1)
 
         self:TakePrimaryAmmo(1)
     	if !self:GetOwner():IsNPC() then

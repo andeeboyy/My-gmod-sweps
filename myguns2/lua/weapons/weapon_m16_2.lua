@@ -199,8 +199,8 @@ function SWEP:PrimaryAttack()
         self:GetOwner():SetAnimation(PLAYER_ATTACK1)
         self:EmitSound("weapons/smg1/smg1_fire1.wav", 140, 120, 1, CHAN_WEAPON)
 
-	playsoundent(self, "weapons/357/357_fire2.wav", 140, 100, 1, CHAN_WEAPON)
-	playsoundent(self, "weapons/shotgun/shotgun_fire6.wav", 140, 100, 1, CHAN_WEAPON)
+	playsoundent(self, "weapons/357/357_fire2.wav", 140, 100, 1)
+	playsoundent(self, "weapons/shotgun/shotgun_fire6.wav", 140, 100, 1)
 
         self:TakePrimaryAmmo(1)
         if !self:GetOwner():IsNPC() then

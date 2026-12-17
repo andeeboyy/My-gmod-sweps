@@ -176,7 +176,7 @@ function SWEP:PrimaryAttack()
     self:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
     self:GetOwner():SetAnimation(PLAYER_ATTACK1)
     self:EmitSound("weapons/357/357_fire2.wav", 140, 75, 1, CHAN_WEAPON)
-    playsoundent(self, "weapons/explode5.wav", 140, 75, 1, CHAN_WEAPON)
+    playsoundent(self, "weapons/explode5.wav", 140, 75, 1)
 
     self:SetNextPrimaryFire(CurTime() + 0.125)
     self:TakePrimaryAmmo(1)

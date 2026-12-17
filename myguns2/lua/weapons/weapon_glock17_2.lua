@@ -207,7 +207,7 @@ function SWEP:PrimaryAttack()
     self:GetOwner():SetAnimation(PLAYER_ATTACK1)
 
     self:EmitSound("weapons/pistol/pistol_fire2.wav", 140, 100, 1, CHAN_WEAPON)
-    playsoundent(self, "weapons/smg1/smg1_fire1.wav", 140, 70, 1, CHAN_WEAPON)
+    playsoundent(self, "weapons/smg1/smg1_fire1.wav", 140, 70, 1)
 
     self:SetNextPrimaryFire(CurTime() + 0.125)
     self:TakePrimaryAmmo(1)
