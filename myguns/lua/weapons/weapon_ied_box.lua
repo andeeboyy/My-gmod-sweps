@@ -195,22 +195,23 @@ function SWEP:PrimaryAttack()
 	    debris:SetPos(prop:GetPos() + debrisoffset)
 	    local rand = math.random(1, 3)
 	    if rand == 1 then
-	       debris:SetModel("models/props_debris/physics_debris_rock1.mdl")
+	       debris:SetModel("models/props_debris/concrete_spawnchunk001c.mdl")
 	    end
 	    if rand == 2 then
-	       debris:SetModel("models/props_debris/physics_debris_rock5.mdl")
+	       debris:SetModel("models/props_debris/concrete_spawnchunk001d.mdl")
 	    end
 	    if rand == 3 then
-	       debris:SetModel("models/props_debris/physics_debris_rock7.mdl")
+	       debris:SetModel("models/props_debris/concrete_spawnchunk001g.mdl")
 	    end
 	    debris:Spawn()
 	    local debriswoosh = debris:GetPhysicsObject()
     	    if IsValid(debriswoosh) then
 	    	debriswoosh:Wake()
-		debriswoosh:SetMass(randmass)
+		debriswoosh:SetMass(0.1)
 		timer.Simple(0.1, function()
 		    if IsValid(debriswoosh) then
-		    	debriswoosh:SetMass(1)
+		    	debriswoosh:SetMass(randmass)
+			debriswoosh:SetMaterial("Rock")
 		    end
 	        end)
 	    	local debrisspin = Vector(math.random(-1000, 1000), math.random(-1000, 1000), math.random(-1000, 1000))
