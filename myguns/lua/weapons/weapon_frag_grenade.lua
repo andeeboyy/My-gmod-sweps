@@ -83,7 +83,7 @@ end
 
 
 -- throw grenade
-local function throw(time, ent, toss, deathgrenade)
+local function throw(time, ent, toss, deathgrenade, plr)
     nextReload = CurTime() + 1.15
     if deathgrenade == false then
 	if ent:IsValid() then
@@ -183,7 +183,11 @@ local function throw(time, ent, toss, deathgrenade)
 	    local tracepara = {}
 	    local bulletdir = Angle(math.Rand(0, 360), math.Rand(0, 360), math.Rand(0, 360)):Forward()
 	    bullet.Damage = 275
-	    bullet.Attacker = prop
+	    if IsValid(plr) then
+	    	bullet.Attacker = plr
+	    else
+		bullet.Attacker = prop
+	    end
 	    bullet.Inflictor = prop
 	    bullet.Num = 1
 	    bullet.Force = 1
@@ -322,6 +326,9 @@ local function throw(time, ent, toss, deathgrenade)
 	propboom:SetPos(prop:GetPos())
 	propboom:SetNoDraw(true)
 	propboom:Spawn()
+	if IsValid(plr) then
+	    propboom:SetPhysicsAttacker(plr)
+	end
 	timer.Simple(0.015, function()
 	    if IsValid(propboom) then
 	    	propboom:SetKeyValue("ExplodeDamage", 350)
@@ -334,11 +341,16 @@ local function throw(time, ent, toss, deathgrenade)
 	    end
 	end)
 	local boom = ents.Create("env_explosion")
+	if IsValid(plr) then
+	    boom:SetOwner(plr)
+	end
 	boom:SetPos(prop:GetPos())
 	boom:SetKeyValue("iMagnitude", 75)
 	boom:SetKeyValue("iRadiusOverride", 1000)
 	boom:SetKeyValue("DamageForce", 0)
 	boom:Fire("Explode")
+	
+
 
 	for _, obj in ipairs(ents.FindInSphere(prop:GetPos(), 4000)) do
 	    if IsValid(obj) then
@@ -358,7 +370,11 @@ local function throw(time, ent, toss, deathgrenade)
 			end
 		    end
 		    dmg:SetDamage(dmgv)
-		    dmg:SetAttacker(prop)
+	    	    if IsValid(plr) then
+	    		dmg:SetAttacker(plr)
+	    	    else
+			dmg:SetAttacker(prop)
+		    end
 	    	    dmg:SetInflictor(prop)
 		    dmg:SetDamagePosition(obj:WorldSpaceCenter())
 	    	    dmg:SetDamageType(DMG_BULLET)
@@ -473,9 +489,9 @@ function SWEP:Think()
 	    	threw2 = 1
 		if specialpullpin == 0 then
 		    if self:GetOwner():KeyDown(IN_RELOAD) then
-    	    	        throw(5, self, true, false)
+    	    	        throw(5, self, true, false, self:GetOwner())
 		    else
-			throw(5, self, false, false)
+			throw(5, self, false, false, self:GetOwner())
 		    end
 		    timer.Simple(0.65, function()
 		    	if IsValid(self) and specialpullpin == 0 and CanFire == 1 and threw2 == 1 then
@@ -486,9 +502,9 @@ function SWEP:Think()
 		    local timeheld = CurTime() - starttime
 		    fusetime = 5 - timeheld
 		    if self:GetOwner():KeyDown(IN_RELOAD) then
-		        throw(fusetime, self, true, false)
+		        throw(fusetime, self, true, false, self:GetOwner())
 		    else
-			throw(fusetime, self, false, false)
+			throw(fusetime, self, false, false, self:GetOwner())
 		    end
 		end
 	    	primed2 = 0

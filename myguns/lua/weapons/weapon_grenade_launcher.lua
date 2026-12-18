@@ -75,6 +75,7 @@ end
 function SWEP:PrimaryAttack()
     if CLIENT then return end
     if ( !self:CanPrimaryAttack() ) then return end
+    local plr = self:GetOwner()
     nextReload = CurTime() + 1
     local prop = ents.Create("prop_physics_override")
     if !IsValid(prop) then return end
@@ -134,7 +135,9 @@ function SWEP:PrimaryAttack()
     prop:Spawn()
     visprop:Spawn()
     visprop:SetParent(prop)
-
+    if IsValid(plr) then
+	prop:SetPhysicsAttacker(plr)
+    end
     prop:CallOnRemove("Explode", function(ent)
 	local function propdmg(attacker, tr, dmginfo)
     	    local victim = tr.Entity
@@ -152,7 +155,11 @@ function SWEP:PrimaryAttack()
 	    local tracepara = {}
 	    local bulletdir = Angle(math.Rand(0, 360), math.Rand(0, 360), math.Rand(0, 360)):Forward()
 	    bullet.Damage = 235
-	    bullet.Attacker = prop
+	    if IsValid(plr) then
+		bullet.Attacker = plr
+	    else
+		bullet.Attacker = prop
+	    end
 	    bullet.Inflictor = prop
 	    bullet.Num = 1
 	    bullet.Force = 1
@@ -286,16 +293,24 @@ function SWEP:PrimaryAttack()
 
 
 	local boom = ents.Create("env_explosion")
+	if IsValid(plr) then
+	    boom:SetOwner(plr)
+	end
 	boom:SetPos(prop:GetPos())
 	boom:SetKeyValue("iMagnitude", 100)
 	boom:SetKeyValue("iRadiusOverride", 1000)
 	boom:SetKeyValue("DamageForce", 0)
 	boom:Fire("Explode")
+
 	local propboom = ents.Create("prop_physics")
 	propboom:SetModel("models/props_phx/ww2bomb.mdl")
 	propboom:SetPos(prop:GetPos())
 	propboom:SetNoDraw(true)
 	propboom:Spawn()
+	if IsValid(plr) then
+	    propboom:SetPhysicsAttacker(plr)
+	end
+
 	timer.Simple(0.015, function()
 	    if IsValid(propboom) then
 	    	propboom:SetKeyValue("ExplodeDamage", 1000)
@@ -325,7 +340,11 @@ function SWEP:PrimaryAttack()
 			end
 		    end
 		    dmg:SetDamage(dmgv)
-		    dmg:SetAttacker(prop)
+		    if IsValid(plr) then
+		    	dmg:SetAttacker(plr)
+		    else
+		    	dmg:SetAttacker(prop)
+		    end
 	    	    dmg:SetInflictor(prop)
 		    dmg:SetDamagePosition(obj:WorldSpaceCenter())
 	    	    dmg:SetDamageType(DMG_BULLET)

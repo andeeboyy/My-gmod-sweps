@@ -104,6 +104,7 @@ function SWEP:PrimaryAttack()
 	end
     else
 	if armed == 0 then return end
+	local plr = self:GetOwner()
 	self:TakePrimaryAmmo(1)
 	self:GetOwner():SetAnimation(PLAYER_ATTACK1)
 	self:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
@@ -153,7 +154,11 @@ function SWEP:PrimaryAttack()
     	rocket:Spawn()
 	prop:Spawn()
 	rocket:SetParent(prop)
-	
+
+	if IsValid(plr) then
+	    prop:SetPhysicsAttacker(plr)
+	end
+
 	prop:CallOnRemove("Explode", function()
 	local function propdmg(attacker, tr, dmginfo)
     	    local victim = tr.Entity
@@ -171,7 +176,11 @@ function SWEP:PrimaryAttack()
 	    local tracepara = {}
 	    local bulletdir = Angle(math.Rand(0, 360), math.Rand(0, 360), math.Rand(0, 360)):Forward()
 	    bullet.Damage = 225
-	    bullet.Attacker = prop
+	    if IsValid(plr) then
+	    	bullet.Attacker = plr
+	    else
+		bullet.Attacker = prop
+	    end
 	    bullet.Inflictor = prop
 	    bullet.Num = 1
 	    bullet.Force = 1
@@ -319,6 +328,9 @@ function SWEP:PrimaryAttack()
 	    propboom:SetPos(prop:GetPos())
 	    propboom:SetNoDraw(true)
 	    propboom:Spawn()
+	    if IsValid(plr) then
+	    	propboom:SetPhysicsAttacker(plr)
+	    end
 	    timer.Simple(0.015, function()
 	    	if IsValid(propboom) then
 	    	    propboom:SetKeyValue("ExplodeDamage", 5000)
@@ -331,6 +343,9 @@ function SWEP:PrimaryAttack()
 	    	end
 	    end)
 	    local boom = ents.Create("env_explosion")
+	    if IsValid(plr) then
+	    	boom:SetOwner(plr)
+	    end
 	    boom:SetPos(prop:GetPos())
 	    boom:SetKeyValue("iMagnitude", 10000)
 	    boom:SetKeyValue("iRadiusOverride", 100)
@@ -338,6 +353,9 @@ function SWEP:PrimaryAttack()
 	    boom:Fire("Explode")
 
 	    local boom2 = ents.Create("env_explosion")
+	    if IsValid(plr) then
+	    	boom2:SetOwner(plr)
+	    end
 	    boom2:SetPos(prop:GetPos() + prop:GetAngles():Forward() * 100)
 	    boom2:SetKeyValue("DamageForce", 2147483647)
 	    boom2:SetKeyValue("iMagnitude", 5000)
@@ -361,7 +379,11 @@ function SWEP:PrimaryAttack()
 			    end
 		    	end
 		    	dmg:SetDamage(dmgv)
-		    	dmg:SetAttacker(prop)
+		    	if IsValid(plr) then
+			    dmg:SetAttacker(plr)
+		    	else
+			    dmg:SetAttacker(prop)
+		    	end
 			dmg:SetDamagePosition(obj:WorldSpaceCenter())
 	    	    	dmg:SetInflictor(prop)
 	    	    	dmg:SetDamageType(DMG_BULLET)

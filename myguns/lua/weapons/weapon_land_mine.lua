@@ -82,6 +82,7 @@ end
 -- throw grenade
 function SWEP:PrimaryAttack()
     if CLIENT then return end
+    local plr = self:GetOwner()
     nextReload = CurTime() + 1
     if self:IsValid() then
     	if self:Ammo1() == 0 then
@@ -100,6 +101,7 @@ function SWEP:PrimaryAttack()
     prop:SetKeyValue("ExplodeRadius", "350")
     prop:SetKeyValue("health", "50")
     prop:SetKeyValue("massScale", "0.7")
+    prop:SetPhysicsAttacker(plr, 10000)
     self:SetNextPrimaryFire(CurTime() + 1)
     if SERVER then
     	self:GetOwner():DrawWorldModel(false)
@@ -280,7 +282,11 @@ function SWEP:PrimaryAttack()
 	    local tracepara = {}
 	    local bulletdir = Angle(math.Rand(0, 360), math.Rand(0, 360), math.Rand(0, 360)):Forward()
 	    bullet.Damage = 200
-	    bullet.Attacker = prop
+	    if IsValid(plr) then
+		bullet.Attacker = plr
+	    else
+	    	bullet.Attacker = prop
+	    end
 	    bullet.Inflictor = prop
 	    bullet.Num = 1
 	    bullet.Force = 1
@@ -413,6 +419,9 @@ function SWEP:PrimaryAttack()
     	end
 
 	local boom = ents.Create("env_explosion")
+	if IsValid(plr) then
+	    boom:SetOwner(plr)
+	end
 	boom:SetPos(prop:GetPos())
 	boom:SetKeyValue("iMagnitude", 75)
 	boom:SetKeyValue("iRadiusOverride", 1000)
@@ -424,6 +433,9 @@ function SWEP:PrimaryAttack()
 	propboom:SetPos(prop:GetPos())
 	propboom:SetNoDraw(true)
 	propboom:Spawn()
+	if IsValid(plr) then
+	    propboom:SetPhysicsAttacker(plr)
+	end
 	timer.Simple(0.015, function()
 	    if IsValid(propboom) then
 	    	propboom:SetKeyValue("ExplodeDamage", 50)
@@ -454,7 +466,11 @@ function SWEP:PrimaryAttack()
 			end
 		    end
 		    dmg:SetDamage(dmgv)
-		    dmg:SetAttacker(prop)
+		    if IsValid(plr) then
+			dmg:SetAttacker(plr)
+		    else
+		    	dmg:SetAttacker(prop)
+		    end
 	    	    dmg:SetInflictor(prop)
 		    dmg:SetDamagePosition(obj:WorldSpaceCenter())
 	    	    dmg:SetDamageType(DMG_BULLET)

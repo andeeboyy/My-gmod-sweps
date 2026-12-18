@@ -91,7 +91,11 @@ function SWEP:Explode()
 	local tracepara = {}
 	local bulletdir = Angle(math.Rand(0, 360), math.Rand(0, 360), math.Rand(0, 360)):Forward()
 	bullet.Damage = 1000
-	bullet.Attacker = plr
+	if IsValid(plr) then
+	    bullet.Attacker = plr
+	else
+	    bullet.Attacker = nil
+	end
 	bullet.Inflictor = self
 	bullet.Num = 1
 	bullet.Force = 1
@@ -236,6 +240,9 @@ function SWEP:Explode()
     	self:EmitSound("phx/explode00.wav", 140, math.Rand(50, 75), 1, CHAN_AUTO)
     end
     local boom = ents.Create("env_explosion")
+    if IsValid(plr) then
+	boom:SetOwner(plr)
+    end
     boom:SetPos(plr:GetShootPos())
     boom:SetKeyValue("iMagnitude", 250)
     boom:SetKeyValue("iRadiusOverride", 1500)
@@ -246,6 +253,9 @@ function SWEP:Explode()
     propboom:SetPos(plr:GetShootPos())
     propboom:SetNoDraw(true)
     propboom:Spawn()
+    if IsValid(plr) then
+	propboom:SetPhysicsAttacker(plr)
+    end
     timer.Simple(0.015, function()
 	if IsValid(propboom) then
 	    propboom:SetKeyValue("ExplodeDamage", 4500)
@@ -292,7 +302,11 @@ function SWEP:Explode()
 		    end
                 end
 		dmg:SetDamage(dmgv)
-                dmg:SetAttacker(plr)
+		if IsValid(plr) then
+		    dmg:SetAttacker(plr)
+		else
+		    dmg:SetAttacker(nil)
+		end
                 dmg:SetInflictor(self)
                 dmg:SetDamageType(DMG_BULLET)
                 dmg:SetDamagePosition(obj:WorldSpaceCenter())
