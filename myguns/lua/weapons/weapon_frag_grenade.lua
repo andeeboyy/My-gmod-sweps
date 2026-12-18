@@ -288,7 +288,7 @@ local function throw(time, ent, toss, deathgrenade, plr)
 	fx:SetOrigin(prop:GetPos() + offset)
 	fx:SetScale(1)
 
-	util.Effect("boomflash", fx)
+	util.Effect("boomspikes", fx)
 
 	util.Effect("boom", fx)
 	if IsFirstTimePredicted() then

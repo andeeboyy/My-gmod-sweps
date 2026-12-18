@@ -192,7 +192,7 @@ function SWEP:Explode()
     fx:SetOrigin(self:GetOwner():GetPos() + offset)
     fx:SetScale(2)
 
-    util.Effect("boomflash", fx)
+    util.Effect("boomspikes", fx)
 
     util.Effect("boom", fx)
 

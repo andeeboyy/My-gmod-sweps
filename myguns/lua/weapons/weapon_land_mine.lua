@@ -385,7 +385,7 @@ function SWEP:PrimaryAttack()
 	fx:SetOrigin(prop:GetPos() + offset)
 	fx:SetScale(0.5)
 
-	util.Effect("boomflash", fx)
+	util.Effect("boomspikes", fx)
 
 	util.Effect("boom", fx)
 	if IsFirstTimePredicted() then
