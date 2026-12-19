@@ -8,31 +8,64 @@ function EFFECT:Init(data)
 
     self.time = CurTime() + 3
 
-    for i = 1, math.random(15, 25) do
-	local particle = emitter:Add("particle/particle_noisesphere", pos)
-	if particle then
-	    particle:SetDieTime(math.Rand(8, 15))
-	    particle:SetStartAlpha(150)
-	    particle:SetEndAlpha(0)
+    for i = 1, 10 do
+	local lifetime = math.Rand(8, 15)
 
-	    local spikescale = math.Rand(100, 200)
+	local angle = Angle(math.Rand(-180, 180), math.Rand(-180, 180), math.Rand(-180, 180))
+	
+	local spikescale = math.Rand(10, 20)
+	for i = 1, 2 do
+	    local spikeparticle = emitter:Add("particle/particle_noisesphere", pos)
+	    if spikeparticle then
+	    	spikeparticle:SetDieTime(lifetime)
+	    	spikeparticle:SetStartAlpha(255)
+	    	spikeparticle:SetEndAlpha(0)
 
-	    particle:SetStartSize(scale * spikescale)
+	    	local spikescale = math.Rand(100, 200)
 
-	    particle:SetStartLength(scale * spikescale * 10)
+	    	spikeparticle:SetStartSize(scale * spikescale)
 
-	    particle:SetEndLength(scale * spikescale * 5)
+	    	spikeparticle:SetStartLength(scale * spikescale * 10)
 
-	    particle:SetEndSize(scale * spikescale)
+	    	spikeparticle:SetEndLength(scale * spikescale * 10)
 
-	    particle:SetColor(155, 155, 155)
+	    	spikeparticle:SetEndSize(scale * spikescale)
 
-	    particle:SetVelocityScale(false)
+	    	spikeparticle:SetColor(135, 135, 135)
 
-	    local angle = Angle(math.Rand(-180, 180), math.Rand(-180, 180), math.Rand(-180, 180))
-	    local vector = angle:Forward() * math.Rand(-1, 1)
+	    	spikeparticle:SetVelocityScale(false)
 
-	    particle:SetVelocity(vector * (scale * spikescale / 2))
+	    	local vector = angle:Forward()
+
+	    	spikeparticle:SetVelocity(vector)
+
+	    end
+	end
+	for i2 = 1, 10 do
+	    local particle = emitter:Add("particle/particle_noisesphere", pos)
+	    if particle then
+	    	particle:SetDieTime(lifetime)
+	    	particle:SetStartAlpha(255)
+	    	particle:SetEndAlpha(0)
+	    	local randscale = math.Rand(20 / i2, 40 / i2)
+	    
+	
+	    	particle:SetStartSize((scale * spikescale) * randscale)
+
+	    	particle:SetEndSize((scale * spikescale) * randscale)
+
+		particle:SetRollDelta(math.Rand(-5, 5))
+
+	    	particle:SetColor(135, 135, 135)
+
+	    	particle:SetVelocityScale(false)
+		
+		local vector = angle:Forward()
+		
+		local number = (spikescale * scale * i2) * scale * 85
+	    	particle:SetVelocity(vector * number)
+		particle:SetAirResistance(scale * 500)
+	    end
 
 	end
     end
