@@ -4,7 +4,7 @@ local CanFire = 1
 local nextReload = 0
 SWEP.Spawnable = true
 SWEP.PrintName = "Land Mine"
-SWEP.Purpose = "A land mine\n\nTakes two seconds to arm."
+SWEP.Purpose = "A land mine\n\nTakes five seconds to arm.\n\nYou can dig the mine in the ground by grabbing it and smacking it against the ground."
 SWEP.Base = "weapon_base"
 SWEP.Category = "my guns - Explosives"
 
@@ -143,7 +143,7 @@ function SWEP:PrimaryAttack()
     prop:Spawn() 
     dynprop:SetModelScale(0.5, 0)
     dynprop:SetParent(prop)
-    local time = CurTime() + 2
+    local time = CurTime() + 5
     timer.Simple(2, function()
 	if IsValid(prop) then
 	    prop:Fire("physdamagescale", 1)
@@ -162,7 +162,35 @@ function SWEP:PrimaryAttack()
 	end
     end
     local triggered = 0
+    local dug = 0
+    prop:AddCallback("PhysicsCollide", function(ent, data)
+	if data.HitSpeed:Length() > 500 then
+
+	    if dug == 0 then
+	    	local ent = data.HitEntity
+		timer.Simple(0, function()
+		    if IsValid(prop) and IsValid(ent:GetPhysicsObject()) and !ent:IsNPC() and !ent:IsPlayer() then
+			dug = 1
+	    		prop:SetColor(Color(255, 255, 255, 50))
+			prop:SetRenderMode(RENDERMODE_TRANSCOLOR)
+			dynprop:SetColor(Color(255, 255, 255, 50))
+			dynprop:SetRenderMode(RENDERMODE_TRANSCOLOR)
+	    		prop:EmitSound("weapons/tripwire/hook.wav", 75, 100, 1, CHAN_STATIC)
+		    	local weld = constraint.Weld(prop, ent, 0, data.PhysObject:GetIndex(), 5000, true)
+			if IsValid(weld) then
+			    weld:CallOnRemove("DugUp", function(ent)
+			    	prop:SetColor(Color(255, 255, 255, 255))
+			    	dynprop:SetColor(Color(255, 255, 255, 255))
+			    	dug = 0
+			    end)
+			end
+		    end
+		end)
+	    end
+	end
+    end)
     hook.Add("Think", prop, function()
+
 	if IsValid(prop) and prop:IsOnFire() then
 	    prop:Extinguish()
 	end
@@ -389,7 +417,7 @@ function SWEP:PrimaryAttack()
 
 	util.Effect("boom", fx)
 	if IsFirstTimePredicted() then
-	    prop:EmitSound("npc/env_headcrabcanister/explosion.wav", 140, 100, 1, CHAN_AUTO)
+	    prop:EmitSound("ambient/explosions/explode_4.wav", 140, 100, 1, CHAN_AUTO)
 	end
 	local postracepara = {}
 	postracepara.start = prop:WorldSpaceCenter()
