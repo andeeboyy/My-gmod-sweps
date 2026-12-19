@@ -11,7 +11,7 @@ SWEP.Category = "my guns - Explosives"
 if SERVER then
     util.AddNetworkString("DoParticleNet")
 end
-local function ParticlePlayNet(particle, pos, ang)
+local function ParticlePlayNet(particle, pos, scale)
     if SERVER then
     	
     
@@ -19,7 +19,7 @@ local function ParticlePlayNet(particle, pos, ang)
 	net.Start("DoParticleNet")
 	net.WriteString(particle)
 	net.WriteVector(pos)
-	net.WriteAngle(ang)
+	net.WriteFloat(scale)
 	net.Broadcast()
     end
 end
@@ -28,11 +28,13 @@ if CLIENT then
     net.Receive("DoParticleNet", function()
 	local particle = net.ReadString()
 	local pos = net.ReadVector()
-	local ang = net.ReadAngle()
-	local effect = CreateParticleSystemNoEntity(particle, pos, ang)
-	if IsValid(effect) then
-	    effect:StartEmission()
-	end
+	local scale = net.ReadFloat()
+	local data = EffectData()
+
+	data:SetOrigin(pos)
+	data:SetScale(scale)
+
+	util.Effect(particle, data)
     end)
 end
 -- viewmodel
@@ -251,17 +253,11 @@ function SWEP:PrimaryAttack()
 	    end
 	end
 
-	
-	local offset = Vector(0, 0, 100)
 
+	ParticlePlayNet("boomspikes", prop:GetPos(), 1)
 
-	local fx = EffectData()
-	fx:SetOrigin(prop:GetPos() + offset)
-	fx:SetScale(1)
+	ParticlePlayNet("boom", prop:GetPos(), 1)
 
-	util.Effect("boomspikes", fx)
-
-	util.Effect("boom", fx)
 	if IsFirstTimePredicted() then
 	    prop:EmitSound("npc/env_headcrabcanister/explosion.wav", 140, 100, 1, CHAN_AUTO)
 	end
@@ -287,7 +283,7 @@ function SWEP:PrimaryAttack()
 	    if trace.Hit then
 		local dustfx = EffectData()
 		dustfx:SetOrigin(surfpos)
-	    	util.Effect("boomdust", dustfx)
+	    	ParticlePlayNet("boomdust", surfpos, 1)
 	    end
     	end
 
@@ -348,6 +344,30 @@ function SWEP:PrimaryAttack()
 	    	    dmg:SetInflictor(prop)
 		    dmg:SetDamagePosition(obj:WorldSpaceCenter())
 	    	    dmg:SetDamageType(DMG_BULLET)
+	    	    obj:TakeDamageInfo(dmg)
+		end
+	    end
+	end
+	for _, obj in ipairs(ents.FindInSphere(prop:GetPos(), 2500)) do
+	    if IsValid(obj) then
+	    	local dist = obj:GetPos():Distance(prop:GetPos())
+		if IsValid(obj) then
+	    	    local dmg = DamageInfo()
+		    local dmgv = 0
+		    if obj:IsNPC() or obj:IsPlayer() or obj:IsNextBot() or obj:IsRagdoll() then
+	    	    	dmgv = math.Clamp(150 / ((dist * 0.025) + 1), 0, math.huge)
+		    else
+			dmgv = math.Clamp(75 / ((dist * 0.025) + 1), 0, math.huge)
+		    end
+		    dmg:SetDamage(dmgv)
+	    	    dmg:SetInflictor(prop)
+		    if IsValid(plr) then
+			dmg:SetAttacker(plr)
+		    else
+			dmg:SetAttacker(prop)
+		    end
+	    	    dmg:SetDamageType(DMG_BLAST)
+		    dmg:SetDamagePosition(obj:WorldSpaceCenter())
 	    	    obj:TakeDamageInfo(dmg)
 		end
 	    end

@@ -12,7 +12,7 @@ SWEP.Category = "my guns - Explosives"
 if SERVER then
     util.AddNetworkString("DoParticleNet")
 end
-local function ParticlePlayNet(particle, pos, ang)
+local function ParticlePlayNet(particle, pos, scale)
     if SERVER then
     	
     
@@ -20,7 +20,7 @@ local function ParticlePlayNet(particle, pos, ang)
 	net.Start("DoParticleNet")
 	net.WriteString(particle)
 	net.WriteVector(pos)
-	net.WriteAngle(ang)
+	net.WriteFloat(scale)
 	net.Broadcast()
     end
 end
@@ -29,11 +29,13 @@ if CLIENT then
     net.Receive("DoParticleNet", function()
 	local particle = net.ReadString()
 	local pos = net.ReadVector()
-	local ang = net.ReadAngle()
-	local effect = CreateParticleSystemNoEntity(particle, pos, ang)
-	if IsValid(effect) then
-	    effect:StartEmission()
-	end
+	local scale = net.ReadFloat()
+	local data = EffectData()
+
+	data:SetOrigin(pos)
+	data:SetScale(scale)
+
+	util.Effect(particle, data)
     end)
 end
 
@@ -186,15 +188,10 @@ function SWEP:Explode()
 	    debris:Remove()
 	end
     end
-    local offset = Vector(0, 0, 100)
 
-    local fx = EffectData()
-    fx:SetOrigin(self:GetOwner():GetPos() + offset)
-    fx:SetScale(2)
+    ParticlePlayNet("boomspikes", self:GetOwner():GetPos(), 1)
 
-    util.Effect("boomspikes", fx)
-
-    util.Effect("boom", fx)
+    ParticlePlayNet("boom", self:GetOwner():GetPos(), 1)
 
     local postracepara = {}
     postracepara.start = plr:WorldSpaceCenter()
@@ -216,10 +213,7 @@ function SWEP:Explode()
 
         local surfpos = trace.HitPos
         if trace.Hit then
-	    local dustfx = EffectData()
-	    dustfx:SetOrigin(surfpos)
-	    dustfx:SetScale(2)
-            util.Effect("boomdust", dustfx)
+            ParticlePlayNet("boomdust", surfpos, 2)
         end
     end
 
@@ -309,6 +303,36 @@ function SWEP:Explode()
 		end
                 dmg:SetInflictor(self)
                 dmg:SetDamageType(DMG_BULLET)
+                dmg:SetDamagePosition(obj:WorldSpaceCenter())
+                obj:TakeDamageInfo(dmg)
+            end
+        end
+    end
+    for _, obj in ipairs(ents.FindInSphere(plr:WorldSpaceCenter(), 2500)) do
+        if IsValid(obj) then
+            local dist = obj:GetPos():Distance(plr:WorldSpaceCenter())
+            if IsValid(obj) then
+                local dmg = DamageInfo()
+		local dmgv = 0
+                if obj:IsNPC() or obj:IsPlayer() or obj:IsNextBot() or obj:IsRagdoll() then
+                    dmgv = math.Clamp(750 / ((dist * 0.025) + 1), 0, math.huge)
+		    if dmgv < 10 then
+			dmgv = 0
+		    end
+                else
+                    dmgv = math.Clamp(350 / ((dist * 0.025) + 1), 0, math.huge)
+		    if dmgv < 10 then
+			dmgv = 0
+		    end
+                end
+		dmg:SetDamage(dmgv)
+		if IsValid(plr) then
+		    dmg:SetAttacker(plr)
+		else
+		    dmg:SetAttacker(nil)
+		end
+                dmg:SetInflictor(self)
+                dmg:SetDamageType(DMG_BLAST)
                 dmg:SetDamagePosition(obj:WorldSpaceCenter())
                 obj:TakeDamageInfo(dmg)
             end
