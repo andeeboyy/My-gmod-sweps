@@ -31,6 +31,8 @@ if CLIENT then
 	local offset = net.ReadVector()
 	local angoffset = net.ReadAngle()
 	local scale = net.ReadFloat()
+	local lookupbone = net.ReadString()
+	local zoom = net.ReadDouble()
 
         if LocalPlayer() ~= plr or LocalPlayer():GetActiveWeapon() ~= wpn then return end
 
@@ -46,7 +48,11 @@ if CLIENT then
 	    ["$model"] = "1"
     	})
 
-	local bone = vm:LookupBone("v_weapon.scout_Parent")
+
+	local vignette = Material("vgui/white_additive_vignette")
+
+
+	local bone = vm:LookupBone(lookupbone)
 
 	hook.Add("RenderScene", "Render3DScope", function(origin, angles, fov)
 	    if !IsValid(plr) or plr:GetActiveWeapon() ~= wpn or bone == nil then
@@ -65,7 +71,7 @@ if CLIENT then
 	    render.RenderView({
 		origin = origin,
 		angles = ang,
-		fov = 8,
+		fov = zoom,
 		x = 0,
 		y = 0,
 		w = 512,
@@ -73,15 +79,29 @@ if CLIENT then
 		drawhud = false,
 		drawviewmodel = false
 	    })
+
 	    cam.Start2D()
+
 	    local retx, rety = 256, 256
 	    local gap = 10
 	    local length = 140
+
 	    surface.SetDrawColor(0, 0, 0, 255)
+
 	    surface.DrawLine(retx - length, rety, retx - gap, rety)
 	    surface.DrawLine(retx + gap, rety, retx + length, rety)
 	    surface.DrawLine(retx, rety + gap, retx, rety + length)
+
+	    surface.SetMaterial(vignette)
+
+	    surface.SetDrawColor(255, 255, 255, 255)
+
+	    local size = 204
+
+	    surface.DrawTexturedRect(256 - size / 2, 256 - size / 2, size, size)
+
 	    cam.End2D()
+
 	    render.PopRenderTarget()
 	end)
 
@@ -126,7 +146,8 @@ if CLIENT then
 	    lens:SetPos(pos)
 	    lens:SetAngles(ang)
 
-	    lens:SetMaterial("!" .. mat:GetName())
+	    lens:SetSubMaterial(1, "!" .. mat:GetName())
+	    lens:SetSubMaterial(0, "models/props_combine/metal_combinebridge001")
 	    lens:DrawModel()
 
 
@@ -135,7 +156,7 @@ if CLIENT then
     end)
 end
     
-local function CreateScope(wp, plr, offset, angoffset, scale)
+local function CreateScope(wp, plr, offset, angoffset, scale, bone, zoom)
     if SERVER then
     	util.AddNetworkString("createscopert")
     	net.Start("createscopert")
@@ -144,6 +165,8 @@ local function CreateScope(wp, plr, offset, angoffset, scale)
 	net.WriteVector(offset)
 	net.WriteAngle(angoffset)
 	net.WriteFloat(scale)
+	net.WriteString(bone)
+	net.WriteDouble(zoom)
     	net.Broadcast()
     end
 end
@@ -242,7 +265,7 @@ SWEP.ViewModelFov = 50
 -- slots
 
 SWEP.SlotPos = 3
-SWEP.Slot = 1
+SWEP.Slot = 3
 
 -- stats
 
@@ -483,7 +506,7 @@ function SWEP:Deploy()
 
     self:SetHoldType("revolver")
 
-    CreateScope(self, self:GetOwner(), Vector(0, -5.065, -6.25), Angle(0, -90, 0), 0.015)
+    CreateScope(self, self:GetOwner(), Vector(0, -5.065, -6.25), Angle(0, -90, 0), 0.015, "v_weapon.scout_Parent", 8)
 
     return true
 end
