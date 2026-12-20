@@ -251,7 +251,7 @@ end
 
 SWEP.Spawnable = true
 SWEP.PrintName = "Steyr Scout"
-SWEP.Purpose = "\nSecondary Fire to ADS."
+SWEP.Purpose = "Secondary Fire to ADS."
 SWEP.Base = "weapon_base"
 SWEP.Category = "my guns 2 - Sniper Rifles"
 
@@ -295,9 +295,15 @@ end
 -- shoot
 function SWEP:PrimaryAttack()
     if self:Clip1() < 1 then
-	self:EmitSound("weapons/pistol/pistol_empty.wav", 50, 100, 1, CHAN_WEAPON)
+	if emptyshot == 0 and shot == 0 then
+	    self:EmitSound("weapons/ar2/ar2_empty.wav", 50, 110, 1, CHAN_WEAPON)
+	    emptyshot = 1
+	    shot = 1
+	end
 	self:SetNextPrimaryFire(CurTime() + 0.1)
 	return
+    else
+	emptyshot = 0
     end
     if self:GetOwner():KeyDown(IN_SPEED) then return end
     local bullet = {}
