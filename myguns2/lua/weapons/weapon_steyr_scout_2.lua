@@ -545,7 +545,7 @@ function SWEP:Deploy()
     	self:GetOwner():CrosshairDisable()
     end
 
-    self:SetHoldType("revolver")
+    self:SetHoldType("ar2")
 
     CreateScope(self, self:GetOwner(), Vector(0, -5.065, -6.25), Angle(0, -90, 0), 0.015, "v_weapon.scout_Parent", 8)
 
