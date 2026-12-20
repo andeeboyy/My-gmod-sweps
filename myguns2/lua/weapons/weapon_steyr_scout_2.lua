@@ -42,17 +42,21 @@ if CLIENT then
 
 	if !IsValid(vm) then return end
 
-    	local rt = GetRenderTarget("scope", 512, 512)
+    	local rt = GetRenderTargetEx("scope", 512, 512, RT_SIZE_NO_CHANGE, MATERIAL_RT_DEPTH_SHARED, bit.bor(2, 256), 0, IMAGE_FORMAT_RGBA8888)
+
     	local mat = CreateMaterial("3DScope", "UnlitGeneric", {
 	    ["$basetexture"] = rt:GetName(),
 	    ["$model"] = "1"
     	})
 
 
+
 	local vignette = Material("vgui/white_additive_vignette")
 
 
 	local bone = vm:LookupBone(lookupbone)
+
+	local cmat = Material("vgui/circle")
 
 	hook.Add("RenderScene", "Render3DScope", function(origin, angles, fov)
 	    if !IsValid(plr) or plr:GetActiveWeapon() ~= wpn or bone == nil then
@@ -62,6 +66,7 @@ if CLIENT then
 	    local pos, ang = vm:GetBonePosition(bone)
 
 	    local eyeang = plr:EyeAngles()
+	    local eyepos = plr:GetShootPos()
 
 	    ang:RotateAroundAxis(ang:Right(), -90)
 	    ang:RotateAroundAxis(ang:Forward(), 270)
@@ -99,6 +104,36 @@ if CLIENT then
 	    local size = 204
 
 	    surface.DrawTexturedRect(256 - size / 2, 256 - size / 2, size, size)
+
+	    render.OverrideBlend(true, BLEND_ZERO, BLEND_SRC_ALPHA, BLENDFUNC_ADD)
+
+
+	    local eyedir = eyeang:Forward()
+
+	    local dir = ang:Forward()
+
+	    dir:Normalize()
+
+
+	    local diff = eyedir - dir
+
+	    local xoff = math.Clamp(diff:Dot(eyeang:Right() * 1500), -350, 350)
+	    local yoff = math.Clamp(diff:Dot(eyeang:Up() * -1500), -350, 350)
+
+	    surface.SetDrawColor(255, 255, 255, 255)
+	    surface.SetMaterial(cmat)
+
+
+	    surface.DrawTexturedRect((256 - size / 2) + xoff, (256 - size / 2) + yoff, size, size)
+
+	    
+	    render.OverrideBlend(false)
+	    surface.SetDrawColor(0, 0, 0, 255)
+
+	    surface.DrawRect(((256 - size / 2) + xoff) + size, (256 - size / 2) + yoff, size * 3, size * 3)
+	    surface.DrawRect(((256 - size / 2) + xoff), (256 - size / 2) + yoff, size * -3, size * 3)
+	    surface.DrawRect(((256 - size / 2) + xoff) - size * 3, ((256 - size / 2) + yoff) - size * 3, size * 6, size * 3)
+	    surface.DrawRect((256 - size / 2) + xoff, ((256 - size / 2) + yoff) + size, size, size * 3)
 
 	    cam.End2D()
 
