@@ -33,10 +33,10 @@ if CLIENT then
 	local scale = net.ReadFloat()
 	local lookupbone = net.ReadString()
 	local zoom = net.ReadDouble()
-
+	
         if LocalPlayer() ~= plr or LocalPlayer():GetActiveWeapon() ~= wpn then return end
 
-
+	
 
 	local vm = plr:GetViewModel()
 
@@ -546,9 +546,11 @@ function SWEP:Deploy()
     end
 
     self:SetHoldType("ar2")
-
-    CreateScope(self, self:GetOwner(), Vector(0, -5.065, -6.25), Angle(0, -90, 0), 0.015, "v_weapon.scout_Parent", 8)
-
+    timer.Simple(0, function()
+	if IsValid(self) and IsValid(self:GetOwner()) then
+    	    CreateScope(self, self:GetOwner(), Vector(0, -5.065, -6.25), Angle(0, -90, 0), 0.015, "v_weapon.scout_Parent", 8)
+	end
+    end)
     return true
 end
 
