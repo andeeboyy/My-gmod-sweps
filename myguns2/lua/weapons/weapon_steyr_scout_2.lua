@@ -241,7 +241,7 @@ SWEP.Slot = 1
 SWEP.AccurateCrossHair = true
 SWEP.Primary.Ammo = "357"
 SWEP.Primary.ClipSize = 10
-SWEP.Primary.DefaultClip = 8
+SWEP.Primary.DefaultClip = 10
 SWEP.Primary.Automatic = false
 -- secondary
 
@@ -254,7 +254,7 @@ SWEP.Secondary.Ammo        = "none"
 
 -- anim
 function SWEP:Initialize()
-    self:SetHoldType("revolver")
+    self:SetHoldType("ar2")
     self.aimoffset = Angle(0, 0, 0)
     self.aimspeed = Angle(0, 0, 0)
     self:SetDeploySpeed(0.8)
