@@ -46,17 +46,25 @@ if CLIENT then
 	    ["$model"] = "1"
     	})
 
+	local bone = vm:LookupBone("v_weapon.scout_Parent")
 
 	hook.Add("RenderScene", "Render3DScope", function(origin, angles, fov)
-	    if !IsValid(plr) or plr:GetActiveWeapon() ~= wpn then
+	    if !IsValid(plr) or plr:GetActiveWeapon() ~= wpn or bone == nil then
 		hook.Remove("RenderScene", "Render3DScope")
 	    	return 
 	    end
+	    local pos, ang = vm:GetBonePosition(bone)
+
+	    local eyeang = plr:EyeAngles()
+
+	    ang:RotateAroundAxis(ang:Right(), -90)
+	    ang:RotateAroundAxis(ang:Forward(), 270)
+
 	    render.PushRenderTarget(rt)
 	    render.Clear(0, 0, 0, 255, true, true)
 	    render.RenderView({
 		origin = origin,
-		angles = angles,
+		angles = ang,
 		fov = 8,
 		x = 0,
 		y = 0,
@@ -90,7 +98,7 @@ if CLIENT then
 	
 	
 
-	local bone = vm:LookupBone("v_weapon.scout_Parent")
+	
 
 	
 
