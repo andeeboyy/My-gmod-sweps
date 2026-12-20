@@ -2,31 +2,29 @@ AddCSLuaFile()
 
 CreateConVar("sv_myguns2_enabled", 1)
 
-local AccuracyMeter = 0
+SWEP.reloading = 0
 
-local reloading = 0
+SWEP.moveside = 0
 
-local moveside = 0
+SWEP.movevertical = 0
 
-local movevertical = 0
+SWEP.turn = 0
 
-local turn = 0
+SWEP.AccuracyMeter = 0
 
-local AccuracyMeter = 0
+SWEP.ads = 0
 
-local ads = 0
+SWEP.canads = 1
 
-local canads = 1
+SWEP.sprinton = 1
 
-local sprinton = 1
+SWEP.candothing = 1
 
-local candothing = 1
+SWEP.emptyshot = 0
 
-local emptyshot = 0
+SWEP.shot = 0
 
-local shot = 0
-
-local auto = 1
+SWEP.auto = 1
 
 if CLIENT then
     net.Receive("resetaimangles", function()
@@ -111,7 +109,7 @@ SWEP.Spawnable = true
 SWEP.PrintName = "Glock-18"
 SWEP.Base = "weapon_base"
 SWEP.Category = "my guns 2 - Sidearms"
-SWEP.Purpose = "Secondary attack to ADS.\n Secondary attack while sprinting toggles between full-auto and semi-auto."
+SWEP.Purpose = "Secondary attack to ADS.\n Secondary attack while sprinting toggles between full-self.auto and semi-self.auto."
 -- viewmodel
 
 SWEP.ViewModel = "models/weapons/cstrike/c_pist_glock18.mdl"
@@ -150,8 +148,8 @@ function SWEP:Initialize()
 end
 
 function SWEP:Holster()
-    shot = 0
-    if sprinton == 0 then
+    self.shot = 0
+    if self.sprinton == 0 then
 	if SERVER then
     	    self:GetOwner():SprintEnable()
 	end
@@ -164,10 +162,10 @@ function SWEP:Holster()
     end
 
     self:GetOwner():SetFOV(0, 0, self)
-    movevertical = 0
-    moveside = 0
-    ads = 0
-    turn = 0
+    self.movevertical = 0
+    self.moveside = 0
+    self.ads = 0
+    self.turn = 0
     if SERVER then
 	self:GetOwner():CrosshairEnable()
     end
@@ -177,23 +175,23 @@ end
 -- shoot
 function SWEP:PrimaryAttack()
     if self:Clip1() < 1 then
-	if emptyshot == 0 and shot == 0 then
+	if self.emptyshot == 0 and self.shot == 0 then
 	    self:EmitSound("weapons/pistol/pistol_empty.wav", 50, 100, 1, CHAN_WEAPON)
-	    emptyshot = 1
-	    shot = 1
+	    self.emptyshot = 1
+	    self.shot = 1
 	end
 	self:SetNextPrimaryFire(CurTime() + 0.1)
 	return
     else
-	emptyshot = 0
+	self.emptyshot = 0
     end
     if self:GetOwner():KeyDown(IN_SPEED) then return end
 
     self:SetNextPrimaryFire(CurTime() + 0.05)
 
-    if auto == 0 and shot == 1 then return end
+    if self.auto == 0 and self.shot == 1 then return end
 
-    if auto == 0 then
+    if self.auto == 0 then
 	self:SetNextPrimaryFire(CurTime() + 0.125)
     end
 
@@ -216,10 +214,10 @@ function SWEP:PrimaryAttack()
 	bullet.Dir = shootangles:Forward()
 
 	bullet.Src = self:GetOwner():GetShootPos()
-	bullet.Spread = Vector(AccuracyMeter, AccuracyMeter, AccuracyMeter)
-	AccuracyMeter = math.Clamp(AccuracyMeter + 0.008, 0, 0.05)
+	bullet.Spread = Vector(self.AccuracyMeter, self.AccuracyMeter, self.AccuracyMeter)
+	self.AccuracyMeter = math.Clamp(self.AccuracyMeter + 0.008, 0, 0.05)
     self:FireBullets(bullet)
-    shot = 1
+    self.shot = 1
     self:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
     self:GetOwner():SetAnimation(PLAYER_ATTACK1)
     self:EmitSound("weapons/pistol/pistol_fire2.wav", 140, 100, 1, CHAN_WEAPON)
@@ -227,7 +225,7 @@ function SWEP:PrimaryAttack()
     
     self:TakePrimaryAmmo(1)
     if !self:GetOwner():IsNPC() then
-	if ads == 0 then
+	if self.ads == 0 then
     	    self:GetOwner():SetEyeAngles(self:GetOwner():EyeAngles() + Angle(math.Rand(-3, -1), math.Rand(-1, 1), 0))
 	else
 	    self:GetOwner():SetEyeAngles(self:GetOwner():EyeAngles() + Angle(math.Rand(-1, -0.5), math.Rand(-0.25, 0.25), 0))
@@ -237,14 +235,14 @@ end
 
 function SWEP:SecondaryAttack()
     if self:GetOwner():KeyDown(IN_SPEED) then
-	if auto == 1 then
+	if self.auto == 1 then
 	    self:EmitSound("weapons/pistol/pistol_empty.wav", 50, 125, 1, CHAN_WEAPON)
 	    self:GetOwner():PrintMessage(HUD_PRINTCENTER, "Semi-Auto")
-	    auto = 0
+	    self.auto = 0
 	else
 	    self:EmitSound("weapons/pistol/pistol_empty.wav", 50, 125, 1, CHAN_WEAPON)
 	    self:GetOwner():PrintMessage(HUD_PRINTCENTER, "Full-Auto")
-	    auto = 1
+	    self.auto = 1
 	end
 	self:SetNextSecondaryFire(CurTime() + 0.5)
 	self:SetNextPrimaryFire(CurTime() + 0.5)
@@ -254,71 +252,71 @@ end
 -- reload the magazine to shoot more bullets
 
 function SWEP:Reload()
-    if self:Ammo1() > 0 and self:Clip1() < self:GetMaxClip1() and !self:GetOwner():KeyDown(IN_SPEED) and ads == 0 then
+    if self:Ammo1() > 0 and self:Clip1() < self:GetMaxClip1() and !self:GetOwner():KeyDown(IN_SPEED) and self.ads == 0 then
         self:GetOwner():SetAnimation(PLAYER_RELOAD)
     end
-    if self:Ammo1() == 0 or self:GetOwner():KeyDown(IN_SPEED) or CLIENT or ads == 1 or moveside < -4 or moveside > -3 or turn < 0 then return end
-    shot = 0
+    if self:Ammo1() == 0 or self:GetOwner():KeyDown(IN_SPEED) or CLIENT or self.ads == 1 or self.moveside < -4 or self.moveside > -3 or self.turn < 0 then return end
+    self.shot = 0
     self:DefaultReload(ACT_VM_RELOAD)
     if self:Clip1() < self:GetMaxClip1() then
 	if SERVER then
 	    self:GetOwner():SprintDisable()
 	end
 	self:SetHoldType("revolver")
-	sprinton = 0
+	self.sprinton = 0
 	self:GetOwner():SetFOV(0, 0, self)
-    	movevertical = 0
-    	moveside = 0
-	ads = 0
-	canads = 0
-	turn = 0
-	reloading = reloading + 1
+    	self.movevertical = 0
+    	self.moveside = 0
+	self.ads = 0
+	self.canads = 0
+	self.turn = 0
+	self.reloading = self.reloading + 1
 	timer.Simple(1.45, function()
-	    if reloading < 2 then
-	    	candothing = 1
+	    if self.reloading < 2 then
+	    	self.candothing = 1
 	    end
-	    reloading = reloading - 1
+	    self.reloading = self.reloading - 1
 	end)
 	timer.Simple(1.55, function()
-	    candothing = 0
+	    self.candothing = 0
 	end)
     	timer.Simple(1.5, function()
-	    if candothing == 1 then
-		canads = 1
+	    if self.candothing == 1 then
+		self.canads = 1
 		if SERVER and IsValid(self) and IsValid(self:GetOwner()) then
 		    self:GetOwner():SprintEnable()
 		end
-		sprinton = 1
+		self.sprinton = 1
 	    end
 	end)
     end
 end
 
 function SWEP:Think()
-    if AccuracyMeter > 0.0005 then
-	AccuracyMeter = math.max(0, AccuracyMeter - (0.03 * FrameTime()))
+    if self.AccuracyMeter > 0.0005 then
+	self.AccuracyMeter = math.max(0, self.AccuracyMeter - (0.03 * FrameTime()))
     end
 
-    if self:GetOwner():KeyPressed(IN_ATTACK2) and canads == 1 and !self:GetOwner():KeyDown(IN_SPEED) then
+    if self:GetOwner():KeyPressed(IN_ATTACK2) and self.canads == 1 and !self:GetOwner():KeyDown(IN_SPEED) then
 	self:SetNextPrimaryFire(CurTime() + 0.1)
-	ads = 1
+	self.ads = 1
 	self:EmitSound("player/footsteps/sand1.wav", 50, 100, 1, CHAN_BODY)
 	self:GetOwner():SetFOV(70, 0.35, self)
-	moveside = -4
-	movevertical = 2
-	turn = 0
+	self.moveside = -4
+	self.movevertical = 2
+	self.turn = 0
     end
  
     if self:GetOwner():KeyReleased(IN_ATTACK2) or self:GetOwner():KeyPressed(IN_SPEED) then
 	self:SetNextPrimaryFire(CurTime() + 0.2)
-	ads = 0
+	self.ads = 0
 
 	self:GetOwner():SetFOV(0, 0.25, self)
-	if !self:GetOwner():KeyDown(IN_SPEED) and canads == 1 then
+	if !self:GetOwner():KeyDown(IN_SPEED) and self.canads == 1 then
 	    self:EmitSound("player/footsteps/sand4.wav", 50, 100, 1, CHAN_BODY)
-	    moveside = -5.755
-	    movevertical = 3
-	    turn = 2.25
+	    self.moveside = -5.755
+	    self.movevertical = 3
+	    self.turn = 2.25
 	end
     end
     if self:GetOwner():KeyDown(IN_SPEED) then
@@ -330,10 +328,10 @@ function SWEP:Think()
     end
 
     if self:GetOwner():KeyReleased(IN_ATTACK) then
-	shot = 0
+	self.shot = 0
     end
 
-    if self:GetOwner():KeyDown(IN_ATTACK2) and ads == 1 and !self:GetOwner():KeyDown(IN_SPEED) then
+    if self:GetOwner():KeyDown(IN_ATTACK2) and self.ads == 1 and !self:GetOwner():KeyDown(IN_SPEED) then
 
 	local eyeangles = self:GetOwner():EyeAngles()
 
@@ -341,19 +339,19 @@ function SWEP:Think()
 	self.aimoffset.yaw = Lerp(5 * FrameTime(), self.aimoffset.yaw, 0)
 	self.aimoffset.roll = Lerp(5 * FrameTime(), self.aimoffset.roll, 0)
 
-	turn = math.Approach(turn, 0, 5 * FrameTime())
-	moveside = math.Approach(moveside, -5.755, 10 * FrameTime())
-	movevertical = math.Approach(movevertical, 3, 5 * FrameTime())
+	self.turn = math.Approach(self.turn, 0, 5 * FrameTime())
+	self.moveside = math.Approach(self.moveside, -5.755, 10 * FrameTime())
+	self.movevertical = math.Approach(self.movevertical, 3, 5 * FrameTime())
     else
 	if self:GetOwner():KeyDown(IN_SPEED) then
-	    moveside = math.Approach(moveside, -1, 10 * FrameTime())
-	    movevertical = math.Approach(movevertical, 2, 15 * FrameTime())
+	    self.moveside = math.Approach(self.moveside, -1, 10 * FrameTime())
+	    self.movevertical = math.Approach(self.movevertical, 2, 15 * FrameTime())
 
-	    turn = math.Approach(turn, -5, 10 * FrameTime())
+	    self.turn = math.Approach(self.turn, -5, 10 * FrameTime())
 	else
-	    moveside = math.Approach(moveside, -4, 15 * FrameTime())
-	    movevertical = math.Approach(movevertical, 2, 5 * FrameTime())
-	    turn = math.Approach(turn, 0, 10 * FrameTime())
+	    self.moveside = math.Approach(self.moveside, -4, 15 * FrameTime())
+	    self.movevertical = math.Approach(self.movevertical, 2, 5 * FrameTime())
+	    self.turn = math.Approach(self.turn, 0, 10 * FrameTime())
 	end
     end
 
@@ -406,16 +404,17 @@ function SWEP:Deploy()
     self:SetHoldType("revolver")
     return true
 end
-local spronetime = 1
+
+SWEP.spronetime = 1
 function SWEP:GetViewModelPosition(pos, ang)
-    if self:GetOwner():KeyDown(IN_ATTACK2) and ads == 1 and !self:GetOwner():KeyDown(IN_SPEED) and reloading < 1 then
-	spronetime = 1
+    if self:GetOwner():KeyDown(IN_ATTACK2) and self.ads == 1 and !self:GetOwner():KeyDown(IN_SPEED) and self.reloading < 1 then
+	self.spronetime = 1
 
 
 
-    	pos = pos + ang:Right() * moveside + ang:Up() * movevertical + ang:Forward() * -7.5
+    	pos = pos + ang:Right() * self.moveside + ang:Up() * self.movevertical + ang:Forward() * -7.5
 
-	ang:RotateAroundAxis(ang:Right(), turn + self.aimoffset.pitch)
+	ang:RotateAroundAxis(ang:Right(), self.turn + self.aimoffset.pitch)
 
 	ang:RotateAroundAxis(ang:Up(), self.aimoffset.yaw)
 
@@ -423,29 +422,29 @@ function SWEP:GetViewModelPosition(pos, ang)
     else
 	if self:GetOwner():KeyDown(IN_SPEED) then
 	    
-	    if spronetime == 1 then
-		if ads == 0 then
-	    	    moveside = -4
+	    if self.spronetime == 1 then
+		if self.ads == 0 then
+	    	    self.moveside = -4
 		else
-		    moveside = 2
+		    self.moveside = 2
 		end
-		spronetime = 0
+		self.spronetime = 0
 	    end
 
 
-    	    pos = pos + ang:Right() * moveside + ang:Up() * movevertical + ang:Forward() * -7.5
+    	    pos = pos + ang:Right() * self.moveside + ang:Up() * self.movevertical + ang:Forward() * -7.5
 
-	    ang:RotateAroundAxis(ang:Right(), turn + self.aimoffset.pitch)
+	    ang:RotateAroundAxis(ang:Right(), self.turn + self.aimoffset.pitch)
 
 	    ang:RotateAroundAxis(ang:Up(), self.aimoffset.yaw)
 
     	    return pos, ang
 	end
-	spronetime = 1
+	self.spronetime = 1
 
-    	pos = pos + ang:Right() * moveside + ang:Up() * movevertical + ang:Forward() * -7.5
+    	pos = pos + ang:Right() * self.moveside + ang:Up() * self.movevertical + ang:Forward() * -7.5
 
-	ang:RotateAroundAxis(ang:Right(), turn + self.aimoffset.pitch)
+	ang:RotateAroundAxis(ang:Right(), self.turn + self.aimoffset.pitch)
 
 	ang:RotateAroundAxis(ang:Up(), self.aimoffset.yaw)
 
