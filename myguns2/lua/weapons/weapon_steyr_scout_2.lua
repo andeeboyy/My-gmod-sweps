@@ -85,23 +85,9 @@ if CLIENT then
 
 	    cam.Start2D()
 
-	    local retx, rety = 256, 256
-	    local gap = 10
-	    local length = 140
-
-	    surface.SetDrawColor(0, 0, 0, 255)
-
-	    surface.DrawLine(retx - length, rety, retx - gap, rety)
-	    surface.DrawLine(retx + gap, rety, retx + length, rety)
-	    surface.DrawLine(retx, rety + gap, retx, rety + length)
-
-	    surface.SetMaterial(vignette)
-
-	    surface.SetDrawColor(255, 255, 255, 255)
-
 	    local size = 204
 
-	    surface.DrawTexturedRect(256 - size / 2, 256 - size / 2, size, size)
+
 
 	    render.OverrideBlend(true, BLEND_ZERO, BLEND_SRC_ALPHA, BLENDFUNC_ADD)
 
@@ -132,6 +118,26 @@ if CLIENT then
 	    surface.DrawRect(((256 - size / 2) + xoff), (256 - size / 2) + yoff, size * -3, size * 3)
 	    surface.DrawRect(((256 - size / 2) + xoff) - size * 3, ((256 - size / 2) + yoff) - size * 3, size * 6, size * 3)
 	    surface.DrawRect((256 - size / 2) + xoff, ((256 - size / 2) + yoff) + size, size, size * 3)
+
+
+
+	    local retx, rety = 256, 256
+	    local gap = 10
+	    local length = 140
+
+	    surface.SetDrawColor(0, 0, 0, 255)
+
+	    surface.DrawLine(retx - length, rety, retx - gap, rety)
+	    surface.DrawLine(retx + gap, rety, retx + length, rety)
+	    surface.DrawLine(retx, rety + gap, retx, rety + length)
+
+
+	    surface.SetMaterial(vignette)
+
+	    surface.SetDrawColor(255, 255, 255, 75)
+
+	    surface.DrawTexturedRect(256 - size / 2, 256 - size / 2, size, size)
+	    surface.DrawTexturedRectRotated(256, 256, size, size, 90)
 
 	    cam.End2D()
 
