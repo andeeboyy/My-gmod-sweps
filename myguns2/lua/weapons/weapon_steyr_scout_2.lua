@@ -23,6 +23,16 @@ SWEP.sprinton = 1
 SWEP.candothing = 1
 
 if CLIENT then
+    net.Receive("createscopert2", function()
+	local wpn = net.ReadEntity()
+	local plr = net.ReadPlayer()
+	if LocalPlayer() ~= plr or LocalPlayer():GetActiveWeapon() ~= wpn then return end
+	wpn.calcoffset = net.ReadVector()
+    end)
+end
+
+
+if CLIENT then
     net.Receive("createscopert", function()
 	local wpn = net.ReadEntity()
 	local plr = net.ReadPlayer()
@@ -32,7 +42,7 @@ if CLIENT then
 	local lookupbone = net.ReadString()
 	local zoom = net.ReadDouble()
 	
-        if LocalPlayer() ~= plr or LocalPlayer():GetActiveWeapon() ~= wpn then return end
+        if LocalPlayer() ~= plr or LocalPlayer():GetActiveWeapon() ~= wpn or !wpn.calcoffset then return end
 
 	
 
@@ -91,7 +101,8 @@ if CLIENT then
 
 	    render.OverrideBlend(true, BLEND_ZERO, BLEND_SRC_ALPHA, BLENDFUNC_ADD)
 
-
+	    pos = pos + ang:Forward() * wpn.calcoffset.x + ang:Right() * wpn.calcoffset.y + ang:Up() * wpn.calcoffset.z
+	    
 	    local eyedir = eyeang:Forward()
 
 	    local dir = ang:Forward()
@@ -99,10 +110,10 @@ if CLIENT then
 	    dir:Normalize()
 
 
-	    local diff = eyedir - dir
+	    local diff = eyepos - pos
 
-	    local xoff = math.Clamp(diff:Dot(eyeang:Right() * 1500), -350, 350)
-	    local yoff = math.Clamp(diff:Dot(eyeang:Up() * -1500), -350, 350)
+	    local xoff = math.Clamp(diff:Dot(eyeang:Right() * -30), -350, 350)
+	    local yoff = math.Clamp(diff:Dot(eyeang:Up() * 30), -350, 350)
 
 	    surface.SetDrawColor(255, 255, 255, 255)
 	    surface.SetMaterial(cmat)
@@ -195,7 +206,7 @@ if CLIENT then
     end)
 end
     
-local function CreateScope(wp, plr, offset, angoffset, scale, bone, zoom)
+local function CreateScope(wp, plr, offset, angoffset, scale, bone, zoom, calcoffset)
     if SERVER then
     	util.AddNetworkString("createscopert")
     	net.Start("createscopert")
@@ -206,6 +217,14 @@ local function CreateScope(wp, plr, offset, angoffset, scale, bone, zoom)
 	net.WriteFloat(scale)
 	net.WriteString(bone)
 	net.WriteDouble(zoom)
+    	net.Broadcast()
+    end
+    if SERVER then
+    	util.AddNetworkString("createscopert2")
+    	net.Start("createscopert2")
+    	net.WriteEntity(wp)
+    	net.WritePlayer(plr)
+	net.WriteVector(calcoffset)
     	net.Broadcast()
     end
 end
@@ -552,7 +571,7 @@ function SWEP:Deploy()
     self:SetHoldType("ar2")
     timer.Simple(0.5, function()
 	if IsValid(self) and IsValid(self:GetOwner()) then
-    	    CreateScope(self, self:GetOwner(), Vector(0, -5.065, -6.25), Angle(0, -90, 0), 0.015, "v_weapon.scout_Parent", 8)
+    	    CreateScope(self, self:GetOwner(), Vector(0, -5.065, -6.25), Angle(0, -90, 0), 0.015, "v_weapon.scout_Parent", 8, Vector(0, 0, 5.15))
 	end
     end)
     return true
