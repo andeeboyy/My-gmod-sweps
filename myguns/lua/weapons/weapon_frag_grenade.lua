@@ -282,12 +282,12 @@ local function throw(time, ent, toss, deathgrenade, plr)
 	end
 
 
-	ParticlePlayNet("boomspikes", prop:GetPos(), 1)
+	ParticlePlayNet("boomspikes", prop:GetPos(), 0.5)
 
-	ParticlePlayNet("boom", prop:GetPos(), 1)
+	ParticlePlayNet("boom", prop:GetPos(), 0.5)
 
 	if IsFirstTimePredicted() then
-	    prop:EmitSound("npc/env_headcrabcanister/explosion.wav", 140, 100, 1, CHAN_AUTO)
+	    prop:EmitSound("ambient/explosions/explode_4.wav", 160, 100, 1, CHAN_AUTO)
 	end
 	local postracepara = {}
 	postracepara.start = prop:WorldSpaceCenter()
@@ -319,6 +319,8 @@ local function throw(time, ent, toss, deathgrenade, plr)
 	propboom:SetPos(prop:GetPos())
 	propboom:SetNoDraw(true)
 	propboom:Spawn()
+	propboom:EmitSound("ambient/explosions/explode_4.wav", 160, 100, 1, CHAN_AUTO)
+
 	if IsValid(plr) then
 	    propboom:SetPhysicsAttacker(plr)
 	end

@@ -415,7 +415,7 @@ function SWEP:PrimaryAttack()
 	ParticlePlayNet("boom", prop:GetPos(), 0.5)
 
 	if IsFirstTimePredicted() then
-	    prop:EmitSound("ambient/explosions/explode_4.wav", 140, 100, 1, CHAN_AUTO)
+	    prop:EmitSound("ambient/explosions/explode_4.wav", 160, 100, 1, CHAN_AUTO)
 	end
 	local postracepara = {}
 	postracepara.start = prop:WorldSpaceCenter()
@@ -456,6 +456,7 @@ function SWEP:PrimaryAttack()
 	propboom:SetPos(prop:GetPos())
 	propboom:SetNoDraw(true)
 	propboom:Spawn()
+	propboom:EmitSound("ambient/explosions/explode_4.wav", 160, 100, 1, CHAN_AUTO)
 	if IsValid(plr) then
 	    propboom:SetPhysicsAttacker(plr)
 	end
