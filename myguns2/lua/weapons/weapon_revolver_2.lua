@@ -231,16 +231,20 @@ function SWEP:Reload()
 	self.turn = 0
 	self.reloading = self.reloading + 1
 	timer.Simple(1.95, function()
-	    if self.reloading < 2 then
+	    if IsValid(self) and self.reloading < 2 then
 	    	self.candothing = 1
 	    end
-	    self.reloading = self.reloading - 1
+	    if IsValid(self) then
+	    	self.reloading = self.reloading - 1
+	    end
 	end)
-	timer.Simple(2.05, function()
-	    self.candothing = 0
+	timer.Simple(2, function()
+	    if IsValid(self) then
+	    	self.candothing = 0
+	    end
 	end)
-    	timer.Simple(2, function()
-	    if self.candothing == 1 then
+    	timer.Simple(2.05, function()
+	    if IsValid(self) and self.candothing == 1 then
 		self.canads = 1
 		if SERVER and IsValid(self) and IsValid(self:GetOwner()) then
 		    self:GetOwner():SprintEnable()

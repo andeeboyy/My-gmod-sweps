@@ -1,8 +1,8 @@
 AddCSLuaFile()
 
 CreateConVar("sv_myguns2_enabled", 1)
-local canchamber = 0
-local timerRunning = 0
+SWEP.canchamber = 0
+SWEP.timerRunning = 0
 
 SWEP.moveside = 0
 
@@ -160,7 +160,7 @@ function SWEP:PrimaryAttack()
 
     
     local function shoot(burst)
-	if !IsValid(self) and !IsValid(self:GetOwner()) then return end
+	if !IsValid(self) or !IsValid(self:GetOwner()) then return end
     	if self:Clip1() < 1 then
 	    if self.emptyshot == 0 and self.shot == 0 and self.burst == 0 then
 	    	self:EmitSound("weapons/ar2/ar2_empty.wav", 50, 110, 1, CHAN_WEAPON)
@@ -268,18 +268,22 @@ function SWEP:Reload()
 	self.canceled = 0
 	self.turn = 0
 	self:SetNextPrimaryFire(CurTime() + 3)
-	timerRunning = timerRunning + 1
+	self.timerRunning = self.timerRunning + 1
 	timer.Simple(1.95, function()
-	    if timerRunning < 2 then
-	    	canchamber = 1
+	    if IsValid(self) and self.timerRunning < 2 then
+	    	self.canchamber = 1
 	    end
-	    timerRunning = timerRunning - 1
+	    if IsValid(self) then
+	    	self.timerRunning = self.timerRunning - 1
+	    end
 	end)
 	timer.Simple(2.05, function()
-	    canchamber = 0
+	    if IsValid(self) then
+	    	self.canchamber = 0
+	    end
 	end)
     	timer.Simple(2, function()
-	    if canchamber == 1 and self.canceled == 0 then
+	    if IsValid(self) and self.canchamber == 1 and self.canceled == 0 then
 		self.canads = 1
 		if SERVER and IsValid(self) and IsValid(self:GetOwner()) then
 		    self:GetOwner():SprintEnable()
@@ -306,7 +310,7 @@ function SWEP:Holster()
     end
 
     self:GetOwner():SetFOV(0, 0, self)
-    canchamber = 0
+    self.canchamber = 0
     self.movevertical = 0
     self.moveside = 0
     self.canceled = 1
@@ -318,7 +322,7 @@ function SWEP:Holster()
     return true
 end
 
-local timerRunning2 = 0
+SWEP.timerRunning2 = 0
 
 
 

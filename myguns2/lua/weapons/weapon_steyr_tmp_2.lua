@@ -255,16 +255,20 @@ function SWEP:Reload()
 	self:SetNextPrimaryFire(CurTime() + 3)
 	self.timerRunning = self.timerRunning + 1
 	timer.Simple(1.95, function()
-	    if self.timerRunning < 2 then
+	    if IsValid(self) and self.timerRunning < 2 then
 	    	self.canchamber = 1
 	    end
-	    self.timerRunning = self.timerRunning - 1
+	    if IsValid(self) then
+	    	self.timerRunning = self.timerRunning - 1
+	    end
 	end)
 	timer.Simple(2.05, function()
-	    self.canchamber = 0
+	    if IsValid(self) then
+	    	self.canchamber = 0
+	    end
 	end)
     	timer.Simple(2, function()
-	    if self.canchamber == 1 and self.canceled == 0 then
+	    if IsValid(self) and self.canchamber == 1 and self.canceled == 0 then
 		self.canads = 1
 		if SERVER and IsValid(self) and IsValid(self:GetOwner()) then
 		    self:GetOwner():SprintEnable()
