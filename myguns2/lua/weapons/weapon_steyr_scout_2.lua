@@ -372,6 +372,8 @@ function SWEP:PrimaryAttack()
 	bullet.Tracer = 0
 	bullet.Force = 6
 
+	self.wait = CurTime() + 1
+
 	if self.aimoffset == nil then
 	    self.aimoffset = Angle(0, 0, 0)
 	end
@@ -462,7 +464,18 @@ function SWEP:Think()
     end
     if self:GetOwner():KeyPressed(IN_ATTACK2) and self.canads == 1 and !self:GetOwner():KeyDown(IN_SPEED) then
 	self.ads = 1
-	self:SetNextPrimaryFire(CurTime() + 0.3)
+	if self.wait then
+	    if self.wait < 0.3 + CurTime() then
+	    	self:SetNextPrimaryFire(CurTime() + 0.3)
+	    end
+	    timer.Simple(self.wait, function()
+		if IsValid(self) and self.wait then
+	    	    self.wait = nil
+		end
+	    end)
+	else
+	    self:SetNextPrimaryFire(CurTime() + 0.3)
+	end
 	self:EmitSound("player/footsteps/sand1.wav", 50, 100, 1, CHAN_BODY)
 	self:GetOwner():SetFOV(70, 0.35, self)
 	self.moveside = -4.5
@@ -471,7 +484,18 @@ function SWEP:Think()
     end
  
     if self:GetOwner():KeyReleased(IN_ATTACK2) or self:GetOwner():KeyPressed(IN_SPEED) then
-	self:SetNextPrimaryFire(CurTime() + 0.4)
+	if self.wait then
+	    if self.wait < 0.4 + CurTime() then
+	    	self:SetNextPrimaryFire(CurTime() + 0.4)
+	    end
+	    timer.Simple(self.wait, function()
+		if IsValid(self) and self.wait then
+	    	    self.wait = nil
+		end
+	    end)
+	else
+	    self:SetNextPrimaryFire(CurTime() + 0.4)
+	end
 	self.ads = 0
 	self:GetOwner():SetFOV(0, 0.25, self)
 	if !self:GetOwner():KeyDown(IN_SPEED) and self.canads == 1 then
@@ -491,11 +515,18 @@ function SWEP:Think()
 
     if self:GetOwner():KeyReleased(IN_SPEED) then
 	self:SetHoldType("ar2")
-	self:SetNextPrimaryFire(CurTime() + 0.4)
-    end
-
-    if self:GetOwner():KeyReleased(IN_ATTACK) then
-	shot = 0
+	if self.wait then
+	    if self.wait < 0.4 + CurTime() then
+	    	self:SetNextPrimaryFire(CurTime() + 0.4)
+	    end
+	    timer.Simple(self.wait, function()
+		if IsValid(self) and self.wait then
+	    	    self.wait = nil
+		end
+	    end)
+	else
+	    self:SetNextPrimaryFire(CurTime() + 0.4)
+	end
     end
 
     if self:GetOwner():KeyDown(IN_ATTACK2) and self.ads == 1 and !self:GetOwner():KeyDown(IN_SPEED) then

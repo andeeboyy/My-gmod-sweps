@@ -350,7 +350,11 @@ function SWEP:Think()
 	    if self.wait < 0.25 + CurTime() then
 	    	self:SetNextPrimaryFire(CurTime() + 0.25)
 	    end
-	    self.wait = nil
+	    timer.Simple(self.wait, function()
+		if IsValid(self) and self.wait then
+	    	    self.wait = nil
+		end
+	    end)
 	else
 	    self:SetNextPrimaryFire(CurTime() + 0.25)
 	end
@@ -366,7 +370,11 @@ function SWEP:Think()
 	    if self.wait < 0.35 + CurTime() then
 	    	self:SetNextPrimaryFire(CurTime() + 0.35)
 	    end
-	    self.wait = nil
+	    timer.Simple(self.wait, function()
+		if IsValid(self) and self.wait then
+	    	    self.wait = nil
+		end
+	    end)
 	else
 	    self:SetNextPrimaryFire(CurTime() + 0.35)
 	end
@@ -390,7 +398,18 @@ function SWEP:Think()
 
     if self:GetOwner():KeyReleased(IN_SPEED) then
 	self:SetHoldType("ar2")
-	self:SetNextPrimaryFire(CurTime() + 0.4)
+	if self.wait then
+	    if self.wait < 0.4 + CurTime() then
+	    	self:SetNextPrimaryFire(CurTime() + 0.4)
+	    end
+	    timer.Simple(self.wait, function()
+		if IsValid(self) and self.wait then
+	    	    self.wait = nil
+		end
+	    end)
+	else
+	    self:SetNextPrimaryFire(CurTime() + 0.4)
+	end
     end
 
     if self:GetOwner():KeyDown(IN_ATTACK2) and self.ads == 1 and !self:GetOwner():KeyDown(IN_SPEED) then
