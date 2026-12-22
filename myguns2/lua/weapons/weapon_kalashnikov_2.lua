@@ -266,6 +266,7 @@ function SWEP:Reload()
 		if SERVER and IsValid(self) and IsValid(self:GetOwner()) then
 		    self:GetOwner():SprintEnable()
 		end
+		self:SendWeaponAnim(ACT_VM_DRAW)
 		sprinton = 1
 	    end
 	end)
