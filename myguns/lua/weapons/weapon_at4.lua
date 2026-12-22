@@ -367,6 +367,9 @@ function SWEP:PrimaryAttack()
 			    if dmgv < 10 then
 			    	dmgv = 0
 			    end
+			    if dmgv < 10 then
+			    	dmgv = 0
+			    end
 		    	else
 			dmgv = math.Clamp(125 / ((dist * 0.05) + 1), 0, math.huge)
 			    if dmgv < 10 then

@@ -389,6 +389,9 @@ local function throw(time, ent, toss, deathgrenade, plr)
 			if dist < 250 then
 			    dmgv = dmgv * (250 - dist) / 100
 			end
+			if dmgv < 10 then
+			    dmgv = 0
+			end
 		    else
 			dmgv = math.Clamp(75 / ((dist * 0.1) + 1), 0, math.huge)
 		    end
