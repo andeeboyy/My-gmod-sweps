@@ -385,7 +385,7 @@ local function throw(time, ent, toss, deathgrenade, plr)
 	    	    local dmg = DamageInfo()
 		    local dmgv = 0
 		    if obj:IsNPC() or obj:IsPlayer() or obj:IsNextBot() or obj:IsRagdoll() then
-	    	    	dmgv = math.Clamp(1150 / ((dist * 0.1) + 1), 0, math.huge)
+	    	    	dmgv = math.Clamp(150 / ((dist * 0.1) + 1), 0, math.huge)
 			if dist < 250 then
 			    dmgv = dmgv * (250 - dist) / 100
 			end
