@@ -315,15 +315,12 @@ function SWEP:Explode()
                 local dmg = DamageInfo()
 		local dmgv = 0
                 if obj:IsNPC() or obj:IsPlayer() or obj:IsNextBot() or obj:IsRagdoll() then
-                    dmgv = math.Clamp(750 / ((dist * 0.025) + 1), 0, math.huge)
-		    if dmgv < 10 then
-			dmgv = 0
+                    dmgv = math.Clamp(1750 / ((dist * 0.1) + 1), 0, math.huge)
+		    if dist < 1000 then
+			dmgv = dmgv * (1000 - dist) / 100
 		    end
                 else
-                    dmgv = math.Clamp(350 / ((dist * 0.025) + 1), 0, math.huge)
-		    if dmgv < 10 then
-			dmgv = 0
-		    end
+                    dmgv = math.Clamp(350 / ((dist * 0.1) + 1), 0, math.huge)
                 end
 		dmg:SetDamage(dmgv)
 		if IsValid(plr) then
