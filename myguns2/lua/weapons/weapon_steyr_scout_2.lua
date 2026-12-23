@@ -78,11 +78,13 @@ if CLIENT then
 
 	    ang:RotateAroundAxis(ang:Right(), -90)
 	    ang:RotateAroundAxis(ang:Forward(), 270)
-
+	
+	    scopepos = pos + ang:Forward() * wpn.calcoffset.x + ang:Right() * wpn.calcoffset.y + ang:Up() * wpn.calcoffset.z
+	
 	    render.PushRenderTarget(rt)
 	    render.Clear(0, 0, 0, 255, true, true)
 	    render.RenderView({
-		origin = origin,
+		origin = scopepos,
 		angles = ang,
 		fov = zoom,
 		x = 0,
@@ -540,7 +542,7 @@ function SWEP:Think()
 	self.turn = math.Approach(self.turn, 0, 5 * FrameTime())
 	self.turnhorizontal = math.Approach(self.turnhorizontal, -1.5, 10 * FrameTime())
 	self.moveside = math.Approach(self.moveside, -6.65, 10 * FrameTime())
-	self.movevertical = math.Approach(self.movevertical, 3.25, 5 * FrameTime())
+	self.movevertical = math.Approach(self.movevertical, 3.36, 5 * FrameTime())
 	if self:GetOwner():Crouching() then
 	    self:SetHoldType("ar2")
 	else
