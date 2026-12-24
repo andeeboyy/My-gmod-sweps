@@ -1,5 +1,5 @@
 AddCSLuaFile()
-local nextReload = 0
+SWEP.nextReload = 0
 
 -- spawnmenu
 local shoot = 0
@@ -78,7 +78,7 @@ function SWEP:PrimaryAttack()
     if CLIENT then return end
     if ( !self:CanPrimaryAttack() ) then return end
     local plr = self:GetOwner()
-    nextReload = CurTime() + 1
+    self.nextReload = CurTime() + 1
     local prop = ents.Create("prop_physics_override")
     if !IsValid(prop) then return end
     self:SetNextPrimaryFire(CurTime() + 1)
@@ -379,7 +379,7 @@ function SWEP:SecondaryAttack()
 end
 
 function SWEP:Reload()
-    if (nextReload > CurTime()) then return end
+    if (self.nextReload > CurTime()) then return end
     self:DefaultReload(ACT_VM_RELOAD)
     self:GetOwner():SetAnimation(ACT_RELOAD)
     if self:Ammo1() > 0 and self:Clip1() < 1 then

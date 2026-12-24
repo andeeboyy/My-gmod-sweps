@@ -1,7 +1,7 @@
 AddCSLuaFile()
-local CanFire = 1
+SWEP.CanFire = 1
 -- spawnmenu
-local nextReload = 0
+SWEP.nextReload = 0
 SWEP.Spawnable = true
 SWEP.PrintName = "IED"
 SWEP.Purpose = "IED in a box. \nSecondary Fire to detonate it. \nHold sprint key to throw farther."
@@ -87,7 +87,7 @@ function SWEP:PrimaryAttack()
     local plr = self:GetOwner()
 
     local bombname = "boxbomb" .. self:EntIndex()
-    nextReload = CurTime() + 2
+    self.nextReload = CurTime() + 2
     if (self:Clip1() < 1) then return end
     self:SetNextSecondaryFire(CurTime() + 1)
     local prop = ents.Create("prop_physics_override")
@@ -105,7 +105,7 @@ function SWEP:PrimaryAttack()
     if SERVER then
     	self:GetOwner():DrawWorldModel(false)
     end
-    if CanFire == 0 then return end
+    if self.CanFire == 0 then return end
 
     if SERVER then
     	local extrasound = ents.Create("base_gmodentity")
@@ -416,7 +416,7 @@ function SWEP:SecondaryAttack()
 end
 -- reload
 function SWEP:Reload()
-    if (nextReload > CurTime()) or !self:HasAmmo() then return end
+    if (self.nextReload > CurTime()) or !self:HasAmmo() then return end
     self:SetHoldType("slam")
     self:GetOwner():DrawViewModel(true, 0)
     self:SetHoldType("slam")
@@ -445,8 +445,8 @@ function SWEP:Deploy()
 	    self:GetOwner():DrawWorldModel(true)
 	end
 	self:DefaultReload(ACT_VM_DRAW)
-	if nextReload > CurTime() then
-   	    self:SetNextPrimaryFire(nextReload + 1)
+	if self.nextReload > CurTime() then
+   	    self:SetNextPrimaryFire(self.nextReload + 1)
 	else
 	    self:SetNextPrimaryFire(CurTime() + 1)
 	end
@@ -454,12 +454,12 @@ function SWEP:Deploy()
     else
 	self:SetNextPrimaryFire(CurTime() + 0.5 / GetConVar("sv_defaultdeployspeed"):GetFloat())
     end
-    CanFire = 1
+    self.CanFire = 1
     return true
 end
 
 function SWEP:Holster()
-    CanFire = 0
+    self.CanFire = 0
     return true
 end
 

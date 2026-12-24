@@ -1,6 +1,6 @@
 AddCSLuaFile()
 local randsound = math.random(1, 4)
-local canfire = 1
+SWEP.canfire = 1
 
 -- spawnmenu
 SWEP.Spawnable = true
@@ -75,7 +75,7 @@ function SWEP:Explode()
     if CLIENT then return end
     local plr = self:GetOwner()
     self:SetNextPrimaryFire(CurTime() + 1)
-    if canfire == 0 then return end
+    if self.canfire == 0 then return end
     if !IsValid(plr) or !plr:Alive() then return end
     local function selfdmg(attacker, tr, dmginfo)
         local victim = tr.Entity
@@ -352,7 +352,7 @@ function SWEP:SecondaryAttack()
 end
 
 function SWEP:Deploy()
-    canfire = 1
+    self.canfire = 1
     self:SendWeaponAnim(ACT_SLAM_DETONATOR_DRAW)
     local function scare()
 	if IsValid(self) and IsValid(self:GetOwner()) then
@@ -363,7 +363,7 @@ function SWEP:Deploy()
     return true
 end
 function SWEP:Holster()
-    canfire = 0
+    self.canfire = 0
     hook.Remove("Think", self:GetOwner())
     if self.armed == 0 then
     	return true

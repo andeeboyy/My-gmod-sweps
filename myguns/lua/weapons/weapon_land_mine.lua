@@ -1,7 +1,7 @@
 AddCSLuaFile()
-local CanFire = 1
+SWEP.CanFire = 1
 -- spawnmenu
-local nextReload = 0
+SWEP.nextReload = 0
 SWEP.Spawnable = true
 SWEP.PrintName = "Land Mine"
 SWEP.Purpose = "A land mine\n\nTakes five seconds to arm.\n\nYou can dig the mine in the ground by grabbing it and smacking it against the ground."
@@ -85,7 +85,7 @@ end
 function SWEP:PrimaryAttack()
     if CLIENT then return end
     local plr = self:GetOwner()
-    nextReload = CurTime() + 1
+    self.nextReload = CurTime() + 1
     if self:IsValid() then
     	if self:Ammo1() == 0 then
 	    timer.Simple(0.65, function()
@@ -108,7 +108,7 @@ function SWEP:PrimaryAttack()
     if SERVER then
     	self:GetOwner():DrawWorldModel(false)
     end
-    if CanFire == 0 then return end
+    if self.CanFire == 0 then return end
 
     if SERVER then
     	local extrasound = ents.Create("base_gmodentity")
@@ -378,14 +378,14 @@ function SWEP:PrimaryAttack()
 	local trace = util.TraceLine(tracepara)
 
 	if trace.Hit then
-	    ParticlePlayNet("boomdust2", trace.HitPos, 0.5)
+	    ParticlePlayNet("boomdust2", trace.HitPos, 0.35)
 	    debris(trace.HitPos)
 	end
 
-	ParticlePlayNet("boomspikes", prop:GetPos(), 0.5)
+	ParticlePlayNet("boomspikes", prop:GetPos(), 0.25)
 
 
-	ParticlePlayNet("boom", prop:GetPos(), 0.5)
+	ParticlePlayNet("boom", prop:GetPos(), 0.25)
 
 	if IsFirstTimePredicted() then
 	    prop:EmitSound("ambient/explosions/explode_4.wav", 160, 100, 1, CHAN_AUTO)
@@ -533,7 +533,7 @@ function SWEP:SecondaryAttack()
 end
 -- reload
 function SWEP:Reload()
-    if (nextReload > CurTime()) or !self:HasAmmo() then return end
+    if (self.nextReload > CurTime()) or !self:HasAmmo() then return end
     if SERVER then
 	self:GetOwner():DrawWorldModel(true, 0)
     end
@@ -556,11 +556,11 @@ function SWEP:Deploy()
         end
 
 	self:DefaultReload(ACT_VM_DRAW)
-	if nextReload > CurTime() then
+	if self.nextReload > CurTime() then
     	    if SERVER then
 		self:GetOwner():DrawWorldModel(true, 0)
     	    end
-   	    self:SetNextPrimaryFire(nextReload + 1)
+   	    self:SetNextPrimaryFire(self.nextReload + 1)
 	else
     	    if SERVER then
 		self:GetOwner():DrawWorldModel(true, 0)
@@ -572,12 +572,12 @@ function SWEP:Deploy()
     else
 	self:SetNextPrimaryFire(CurTime() + 0.5 / GetConVar("sv_defaultdeployspeed"):GetFloat())
     end
-    CanFire = 1
+    self.CanFire = 1
     return true
 end
 
 function SWEP:Holster()
-    CanFire = 0
+    self.CanFire = 0
     return true
 end
 

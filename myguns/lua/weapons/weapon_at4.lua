@@ -1,9 +1,9 @@
 AddCSLuaFile()
 
-local armed = 0
+SWEP.armed = 0
 -- spawnmenu
-local shoot = 0
-local dropped = 0
+SWEP.shoot = 0
+SWEP.dropped = 0
 
 SWEP.Spawnable = true
 SWEP.PrintName = "AT4"
@@ -70,11 +70,11 @@ SWEP.Secondary.Ammo        = "none"
 
 -- function stuff
 
--- shoot
+-- self.shoot
 function SWEP:PrimaryAttack()
     if CLIENT then return end
     if self:Clip1() < 1 then
-	if dropped == 0 then
+	if self.dropped == 0 then
 	    local drop = ents.Create("prop_physics")
 	    drop:SetModel("models/weapons/w_rocket_launcher.mdl")
 	    drop:SetPos(self:GetOwner():GetShootPos())
@@ -100,12 +100,12 @@ function SWEP:PrimaryAttack()
 	    self:SetHoldType("normal")
 	end
 	self:GetOwner():DrawViewModel(false, 0)
-	dropped = 1
+	self.dropped = 1
 	if !self:HasAmmo() then
 	    self:GetOwner():StripWeapon("weapon_at4")
 	end
     else
-	if armed == 0 then return end
+	if self.armed == 0 then return end
 	local plr = self:GetOwner()
 	self:TakePrimaryAmmo(1)
 	self:GetOwner():SetAnimation(PLAYER_ATTACK1)
@@ -409,7 +409,7 @@ function SWEP:PrimaryAttack()
     end
 end
 function SWEP:SecondaryAttack()
-    if armed == 1 then
+    if self.armed == 1 then
 	if SERVER then
 	    timer.Simple(1.3, function()
 		if IsValid(self) and IsValid(self:GetOwner()) then
@@ -420,7 +420,7 @@ function SWEP:SecondaryAttack()
 	self:SendWeaponAnim(ACT_VM_IDLE_LOWERED)
 	self:SetNextSecondaryFire(CurTime() + 1.3)
 	self:SetHoldType("shotgun")
-	armed = 0
+	self.armed = 0
     else
 	if SERVER then
 	    self:GetOwner():SprintDisable()
@@ -430,7 +430,7 @@ function SWEP:SecondaryAttack()
 	self:SetNextSecondaryFire(CurTime() + 1.3)
 	timer.Simple(1.3, function()
 	    if !IsValid(self) then return end
-	    armed = 1
+	    self.armed = 1
 	end)
     end
 end
@@ -439,7 +439,7 @@ function SWEP:Deploy()
     if SERVER then
     	self:GetOwner():SprintEnable()
     end
-    if dropped > 0 then
+    if self.dropped > 0 then
 	timer.Simple(0, function()
 	    if IsValid(self) and IsValid(self:GetOwner()) then
 	    	if SERVER then
@@ -450,8 +450,8 @@ function SWEP:Deploy()
 	end)
 	
     else
-	dropped = 0
-	armed = 0
+	self.dropped = 0
+	self.armed = 0
     	self:SendWeaponAnim(ACT_VM_IDLE_LOWERED)
     	self:SetHoldType("shotgun")
 	if SERVER then
@@ -464,7 +464,7 @@ function SWEP:Deploy()
 end
 
 function SWEP:Reload()
-    if self:HasAmmo() and self:Ammo1() > 0 and dropped == 1 then
+    if self:HasAmmo() and self:Ammo1() > 0 and self.dropped == 1 then
 	if SERVER then
 	    self:GetOwner():SprintEnable()
 	    self:GetOwner():DrawWorldModel(true)
@@ -474,14 +474,14 @@ function SWEP:Reload()
 	self:DefaultReload(ACT_VM_RELOAD)
 	self:SendWeaponAnim(ACT_VM_IDLE_LOWERED)
         self:SetHoldType("shotgun")
-    	armed = 0
-	dropped = 0
+    	self.armed = 0
+	self.dropped = 0
     end
 end
 
 function SWEP:OnRemove()
-    dropped = 0
-    armed = 0
+    self.dropped = 0
+    self.armed = 0
 end
 
 function SWEP:Holster()
