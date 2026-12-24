@@ -1,16 +1,16 @@
 AddCSLuaFile()
-local CanFire = 1
-local shot = 0
-local holdingattack = 0
-local specialpullpin = 0
-local primed = 0
+SWEP.CanFire = 1
+SWEP.shot = 0
+SWEP.holdingattack = 0
+SWEP.specialpullpin = 0
+SWEP.primed = 0
 local selfent = Entity(1)
 local owner = Entity(1)
-local canswitch = 1
-local primed2 = 0
-local timerrunning = 0
+SWEP.canswitch = 1
+SWEP.primed2 = 0
+SWEP.timerrunning = 0
 -- spawnmenu
-local nextReload = 0
+SWEP.nextReload = 0
 SWEP.Spawnable = true
 SWEP.PrintName = "M26 Frag Grenade"
 SWEP.Purpose = "M26 Hand, Fragmentation, Delay, Grenade\n\nPrimary Attack will pull the pin and release the spoon.\n\nSecondary attack will pull the pin, and release the spoon as you throw the grenade.\n\nPressing primary attack while using secondary attack will release the spoon.\n\nHold reload and release attack to do a short toss.\n\nIf reload is released while holding secondary attack, it puts the pin back in."
@@ -86,7 +86,7 @@ end
 
 -- throw grenade
 local function throw(time, ent, toss, deathgrenade, plr)
-    nextReload = CurTime() + 1.15
+    ent.nextReload = CurTime() + 1.15
     if deathgrenade == false then
 	if ent:IsValid() then
     	    if ent:Ammo1() == 0 then
@@ -98,7 +98,7 @@ local function throw(time, ent, toss, deathgrenade, plr)
 	    end
         end
     end
-    canswitch = 0
+    ent.canswitch = 0
     if CLIENT then return end
     local prop = ents.Create("prop_physics")
     if !IsValid(prop) then return end
@@ -108,7 +108,7 @@ local function throw(time, ent, toss, deathgrenade, plr)
     local delay = 0.5
 
     local function grenade()
-	if CanFire == 0 then return end
+	if ent.CanFire == 0 then return end
 	if deathgrenade == false then
 	    ent:EmitSound("weapons/slam/throw.wav", 100, 133, 1, CHAN_WEAPON)
 	    ent:TakePrimaryAmmo(1)
@@ -155,7 +155,7 @@ local function throw(time, ent, toss, deathgrenade, plr)
 	    grenade()
 	end)
     else
-	if primed2 == 1 and specialpullpin == 0 then
+	if self.primed2 == 1 and self.specialpullpin == 0 then
     	    local extrasound = ents.Create("base_gmodentity")
     
     	    extrasound:Spawn()
@@ -166,7 +166,7 @@ local function throw(time, ent, toss, deathgrenade, plr)
 	grenade()
     end
     timer.Simple(1, function()
-	canswitch = 1
+	ent.canswitch = 1
     end)
     prop:CallOnRemove("Explode", function(ent)
 	local function propdmg(attacker, tr, dmginfo)
@@ -423,132 +423,134 @@ local function throw(time, ent, toss, deathgrenade, plr)
     	ent:GetOwner():SetAnimation(PLAYER_ATTACK1)
     	ent:SetHoldType("knife")
     end
-    primed = 0
+    ent.primed = 0
 end
-local threw = 0
-local fusetime = 0
-local starttime = CurTime()
-local threw2 = 0
+SWEP.threw = 0
+SWEP.fusetime = 0
+SWEP.starttime = CurTime()
+SWEP.threw2 = 0
 function SWEP:PrimaryAttack()
-    if (self:Clip1() < 1) or shot == 1 then return end
-    primed = 1
+    if (self:Clip1() < 1) or self.shot == 1 then return end
+    self.primed = 1
     self:SendWeaponAnim(ACT_VM_PULLPIN)
     self:SetHoldType("grenade")
-    if shot == 0 then
+    if self.shot == 0 then
 	timer.Simple(1.25, function()	
 	    if IsValid(self) then
 	        self:EmitSound("weapons/smg1/switch_single.wav", 100, 90, 1, CHAN_WEAPON)
 	    end
 	end)
-	threw = 0
-	fusetime = 0
-    	starttime = CurTime()
-	timerrunning = timerrunning + 1
+	self.threw = 0
+	self.fusetime = 0
+    	self.starttime = CurTime()
+	self.timerrunning = self.timerrunning + 1
 	timer.Simple(5.25, function()
-	    timerrunning = timerrunning - 1
-	    if threw == 0 and timerrunning < 1 then
-		primed = 0
+	    self.timerrunning = self.timerrunning - 1
+	    if self.threw == 0 and self.timerrunning < 1 then
+		self.primed = 0
 		throw(1, self, false, false)
 	    end
 	end)
     end
-    shot = 1
+    self.shot = 1
 end
 
 function SWEP:SecondaryAttack()
-    if (self:Clip1() < 1) or shot == 1 then return end
-    primed2 = 1
+    if (self:Clip1() < 1) or self.shot == 1 then return end
+    self.primed2 = 1
     self:SendWeaponAnim(ACT_VM_PULLPIN)
     self:SetHoldType("grenade")
-    starttime = CurTime()
-    if shot == 0 then
-	threw2 = 0
+    self.starttime = CurTime()
+    if self.shot == 0 then
+	self.threw2 = 0
     end
-    shot = 1
+    self.shot = 1
 end
 
 function SWEP:Think()
-    if primed == 1 then
+    if self.primed == 1 then
     	if !self:GetOwner():KeyDown(IN_ATTACK) then
-	    if CurTime() - starttime > 1.65 then
-	    	threw = 1
-            	local timeheld = CurTime() - starttime
-	    	fusetime = (5 - timeheld) + 1.25
+	    if CurTime() - self.starttime > 1.65 then
+	    	self.threw = 1
+            	local timeheld = CurTime() - self.starttime
+	    	self.fusetime = (5 - timeheld) + 1.25
 		if self:GetOwner():KeyDown(IN_RELOAD) then
-		    throw(fusetime, self, true, false)
+		    throw(self.fusetime, self, true, false)
 		else
-    	    	    throw(fusetime, self, false, false)
+    	    	    throw(self.fusetime, self, false, false)
 		end
-	    	primed = 0
+	    	self.primed = 0
 	    end
     	end
     end
-    if primed2 == 1 then
+    if self.primed2 == 1 then
     	if !self:GetOwner():KeyDown(IN_ATTACK2) then
-	    if CurTime() - starttime > 1 or specialpullpin == 1 then
-	    	threw2 = 1
-		if specialpullpin == 0 then
+	    if CurTime() - self.starttime > 1 or self.specialpullpin == 1 then
+	    	self.threw2 = 1
+		if self.specialpullpin == 0 then
 		    if self:GetOwner():KeyDown(IN_RELOAD) then
     	    	        throw(5, self, true, false, self:GetOwner())
 		    else
 			throw(5, self, false, false, self:GetOwner())
 		    end
 		    timer.Simple(0.65, function()
-		    	if IsValid(self) and specialpullpin == 0 and CanFire == 1 and threw2 == 1 then
+		    	if IsValid(self) and self.specialpullpin == 0 and self.CanFire == 1 and self.threw2 == 1 then
 			    self:EmitSound("weapons/smg1/switch_single.wav", 100, 90, 1, CHAN_WEAPON)
 		    	end
 		    end)
 		else
-		    local timeheld = CurTime() - starttime
-		    fusetime = 5 - timeheld
+		    local timeheld = CurTime() - self.starttime
+		    self.fusetime = 5 - timeheld
 		    if self:GetOwner():KeyDown(IN_RELOAD) then
-		        throw(fusetime, self, true, false, self:GetOwner())
+		        throw(self.fusetime, self, true, false, self:GetOwner())
 		    else
-			throw(fusetime, self, false, false, self:GetOwner())
+			throw(self.fusetime, self, false, false, self:GetOwner())
 		    end
 		end
-	    	primed2 = 0
+	    	self.primed2 = 0
 	    end
     	end
 	if self:GetOwner():KeyReleased(IN_RELOAD) then
-	    if CurTime() - starttime > 1 and specialpullpin == 0 then
+	    if CurTime() - self.starttime > 1 and self.specialpullpin == 0 then
 		self:SendWeaponAnim(ACT_VM_DRAW)
 		self:SetHoldType("knife")
-		specialpullpin = 0
-        	shot = 0
-    		holdingattack = 0
-    		primed2 = 0
+		self.specialpullpin = 0
+        	self.shot = 0
+    		self.holdingattack = 0
+    		self.primed2 = 0
 		self:EmitSound("weapons/pistol/pistol_empty.wav", 100, 100, 1, CHAN_WEAPON)
 	    end
 	end
     end
     if self:GetOwner():KeyDown(IN_ATTACK2) and (self:Clip1() > 0) then
-	if self:GetOwner():KeyPressed(IN_ATTACK) and specialpullpin == 0 and CurTime() - starttime > 1.5 then
-	    starttime = CurTime()
+	if self:GetOwner():KeyPressed(IN_ATTACK) and self.specialpullpin == 0 and CurTime() - self.starttime > 1.5 then
+	    self.starttime = CurTime()
 	    self:EmitSound("weapons/smg1/switch_single.wav", 100, 90, 1, CHAN_WEAPON)
-	    specialpullpin = 1
-	    timerrunning = timerrunning + 1
+	    self.specialpullpin = 1
+	    self.timerrunning = self.timerrunning + 1
 	    timer.Simple(4, function()
-	    	timerrunning = timerrunning - 1
-	    	if threw2 == 0 and timerrunning < 1 and specialpullpin == 1 then
-		    primed2 = 0
-		    throw(1, self, false, false)
-	    	end
+		if IsValid(self) and IsValid(self:GetOwner()) then
+	    	    self.timerrunning = self.timerrunning - 1
+	    	    if self.threw2 == 0 and self.timerrunning < 1 and self.specialpullpin == 1 then
+		    	 self.primed2 = 0
+		    	 throw(1, self, false, false)
+		    end
+	    	 end
 	    end)
 	end
     end
 end
 -- reload
 function SWEP:Reload()
-    if primed == 1 and threw == 0 or primed2 == 1 and threw2 == 0 then return end
-    specialpullpin = 0
-    holdingattack = 0
-    shot = 0
+    if self.primed == 1 and self.threw == 0 or self.primed2 == 1 and self.threw2 == 0 then return end
+    self.specialpullpin = 0
+    self.holdingattack = 0
+    self.shot = 0
     self:GetOwner():DrawViewModel(true, 0)
-    if (nextReload > CurTime()) then return end
+    if (self.nextReload > CurTime()) then return end
     self:DefaultReload(ACT_VM_DRAW)
-    primed = 0
-    primed2 = 0
+    self.primed = 0
+    self.primed2 = 0
 end
 
 function SWEP:Deploy()
@@ -556,49 +558,49 @@ function SWEP:Deploy()
     owner = self:GetOwner()
     hook.Add("DoPlayerDeath", self, function(weapon, plr, attacker, dmg)
 	if plr == self:GetOwner() then
-	    if primed2 == 1 then
-	    	if specialpullpin == 1 then
-		    local timeheld = CurTime() - starttime
-	    	    fusetime = (5 - timeheld)
-		    throw(fusetime, self, false, true)
+	    if self.primed2 == 1 then
+	    	if self.specialpullpin == 1 then
+		    local timeheld = CurTime() - self.starttime
+	    	    self.fusetime = (5 - timeheld)
+		    throw(self.fusetime, self, false, true)
 	    	else
 		    throw(5, self, false, true)
 	    	end
 	    end
-	    if primed == 1 then
-	    	local timeheld = CurTime() - starttime
-	    	fusetime = (5 - timeheld) + 1.25
-	    	throw(fusetime, self, false, true)
+	    if self.primed == 1 then
+	    	local timeheld = CurTime() - self.starttime
+	    	self.fusetime = (5 - timeheld) + 1.25
+	    	throw(self.fusetime, self, false, true)
 	    end
-	    specialpullpin = 0
-            shot = 0
-    	    holdingattack = 0
-    	    primed2 = 0
-	    CanFire = 0
+	    self.specialpullpin = 0
+            self.shot = 0
+    	    self.holdingattack = 0
+    	    self.primed2 = 0
+	    self.CanFire = 0
 	    hook.Remove("DoPlayerDeath", self)
     	end
     end)
-    canswitch = 1
+    self.canswitch = 1
     if self:Clip1() < 1 then
 	self:DefaultReload(ACT_VM_DRAW)
-	self:SetNextPrimaryFire(nextReload + 1)
+	self:SetNextPrimaryFire(self.nextReload + 1)
     end
-    CanFire = 1
+    self.CanFire = 1
     self:SetHoldType("knife")
     return true
 end
 
 function SWEP:Holster()
     local id = "ownerdies" .. selfent:EntIndex()
-    if primed == 1 or specialpullpin == 1 or canswitch == 0 then
+    if self.primed == 1 or self.specialpullpin == 1 or self.canswitch == 0 then
 	return false
     else
 	hook.Remove("DoPlayerDeath", self)
-	specialpullpin = 0
-        shot = 0
-    	holdingattack = 0
-    	primed2 = 0
-	CanFire = 0
+	self.specialpullpin = 0
+        self.shot = 0
+    	self.holdingattack = 0
+    	self.primed2 = 0
+	self.CanFire = 0
         return true
     end
 end
