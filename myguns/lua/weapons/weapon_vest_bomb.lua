@@ -108,99 +108,62 @@ function SWEP:Explode()
 	bullet.Callback = selfdmg
 	self:FireBullets(bullet)
     end
-    for i = 1, math.random(30, 60) do
-	local entoffset = Vector(math.Rand(-50, 50), math.Rand(-50, 50), math.Rand(-50, 50))
-	local ent = ents.Create("prop_physics")
-
-	ent:SetPos(self:GetPos() + entoffset)
-
-	local rand = math.random(1, 3)
-
-	if rand == 1 then
-	    ent:SetModel("models/props_debris/concrete_chunk03a.mdl")
-	end
-	if rand == 2 then
-	    ent:SetModel("models/props_debris/concrete_chunk04a.mdl")
-	end
-	if rand == 3 then
-	    ent:SetModel("models/props_debris/concrete_chunk05g.mdl")
-	end
-
-	util.SpriteTrail(ent, 0, Color(25, 25, 25), true, 10, 30, 2, 0.004, "materials/sprites/smoke")
-
-	ent:Spawn()
-
-	local entwoosh = ent:GetPhysicsObject()
-	if IsValid(entwoosh) then
-	    entwoosh:Wake()
-	    entwoosh:SetMaterial("Rock")
-
-	    local entspin = Vector(math.random(-100, 100), math.random(-100, 100), math.random(-100, 100))
-	    entwoosh:AddAngleVelocity(entspin)
-
-
-	end
-
-	timer.Simple(math.Rand(10, 15), function()
-	    if IsValid(ent) then
-		ent:Remove()
+    local function debris(pos)
+	for i = 1, math.random(40, 60) do
+	    local debrisoffset = Vector(math.Rand(-50, 50), math.Rand(-50, 50), math.Rand(-50, 50))
+	    local debris = ents.Create("prop_physics")
+	    debris:SetPos(pos + debrisoffset)
+	    local rand = math.random(1, 3)
+	    if rand == 1 then
+		debris:SetModel("models/props_debris/concrete_chunk03a.mdl")
 	    end
-	end)
-	if !self:VisibleVec(ent:GetPos()) then
-	    ent:Remove()
-	end
-    end
-    for i = 1, math.random(25, 50) do
-	local debrisoffset = Vector(math.Rand(-50, 50), math.Rand(-50, 50), math.Rand(0, 50))
-	local debris = ents.Create("prop_physics")
-	debris:SetPos(self:GetPos() + debrisoffset)
-	local rand = math.random(1, 3)
-	if rand == 1 then
-	    debris:SetModel("models/props_debris/concrete_chunk03a.mdl")
-	end
-	if rand == 2 then
-	    debris:SetModel("models/props_debris/concrete_chunk04a.mdl")
-	end
-	if rand == 3 then
-	    debris:SetModel("models/props_debris/concrete_chunk05g.mdl")
-	end
-	debris:Spawn()
+	    if rand == 2 then
+		debris:SetModel("models/props_debris/concrete_chunk04a.mdl")
+	    end
+	    if rand == 3 then
+		debris:SetModel("models/props_debris/concrete_chunk05g.mdl")
+	    end
+	    debris:Spawn()
 
 
-	local debriswoosh = debris:GetPhysicsObject()
-	if IsValid(debriswoosh) then
-	    debriswoosh:Wake()
-	    debriswoosh:SetMaterial("Rock")
-	    
-	    local debrisspin = Vector(math.random(-1000, 1000), math.random(-1000, 1000), math.random(-1000, 1000))
-	    debriswoosh:AddAngleVelocity(debrisspin)
+	    local debriswoosh = debris:GetPhysicsObject()
+	    if IsValid(debriswoosh) then
+		debriswoosh:Wake()
+		debriswoosh:SetMaterial("Rock")
 
+		local debrisspin = Vector(math.random(-1000, 1000), math.random(-1000, 1000), math.random(-1000, 1000))
+		debriswoosh:AddAngleVelocity(debrisspin)
+		debriswoosh:ApplyForceCenter((pos - debris:GetPos()):Angle():Forward() * (5000 * -1))
 
-	end
+	    end
 
-	timer.Simple(math.Rand(5, 15), function()
-	    if IsValid(debris) then
+	    timer.Simple(math.Rand(5, 15), function()
+		if IsValid(debris) then
+		    debris:Remove()
+		end
+	    end)
+
+	    if !self:GetOwner():VisibleVec(debris:GetPos()) then
 		debris:Remove()
 	    end
-	end)
-
-	if !self:VisibleVec(debris:GetPos()) then
-	    debris:Remove()
 	end
     end
 
-    ParticlePlayNet("boomspikes", self:GetOwner():GetPos(), 1)
 
     local tracepara = {}
     tracepara.mask = MASK_SOLID
     tracepara.start = plr:WorldSpaceCenter()
-    tracepara.endpos = plr:WorldSpaceCenter() + Vector(0, 0, -500)
+    tracepara.endpos = plr:WorldSpaceCenter() + Vector(0, 0, -1000)
     tracepara.filter = plr
     local trace = util.TraceLine(tracepara)
 
     if trace.Hit then
 	ParticlePlayNet("boomdust2", trace.HitPos, 1)
+	debris(trace.HitPos)
     end
+
+
+    ParticlePlayNet("boomspikes", self:GetOwner():GetPos(), 1)
 
     ParticlePlayNet("boom", self:GetOwner():GetPos(), 1)
 
