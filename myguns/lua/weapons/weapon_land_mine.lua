@@ -410,7 +410,7 @@ function SWEP:PrimaryAttack()
 
 	
 
-	ParticlePlayNet("boomspikes", prop:GetPos(), 0.5)
+	ParticlePlayNet("boomspikes", prop:GetPos(), 0.25)
 
 	local tracepara = {}
 	tracepara.mask = MASK_SOLID
@@ -420,10 +420,10 @@ function SWEP:PrimaryAttack()
 	local trace = util.TraceLine(tracepara)
 
 	if trace.Hit then
-	    ParticlePlayNet("boomdust2", trace.HitPos, 0.5)
+	    ParticlePlayNet("boomdust2", trace.HitPos, 0.25)
 	end
 
-	ParticlePlayNet("boom", prop:GetPos(), 0.5)
+	ParticlePlayNet("boom", prop:GetPos(), 0.25)
 
 	if IsFirstTimePredicted() then
 	    prop:EmitSound("ambient/explosions/explode_4.wav", 160, 100, 1, CHAN_AUTO)
