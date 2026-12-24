@@ -31,6 +31,12 @@ function EFFECT:Init(data)
 
 		particle:SetGravity(Vector(0, 0, scale * -500))
 
+		particle:SetCollide(true)
+
+		particle:SetCollideCallback(function()
+		    particle:SetDieTime(particle:GetLifeTime() + 1)
+		end)
+
 		angle:RotateAroundAxis(angle:Right(), math.Rand(-30, 30))
 		angle:RotateAroundAxis(angle:Up(), math.Rand(-30, 30))
 
