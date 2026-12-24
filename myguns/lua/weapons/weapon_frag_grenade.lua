@@ -286,6 +286,18 @@ local function throw(time, ent, toss, deathgrenade, plr)
 
 	ParticlePlayNet("boom", prop:GetPos(), 0.5)
 
+	local tracepara = {}
+	tracepara.mask = MASK_SOLID
+	tracepara.start = prop:WorldSpaceCenter()
+        tracepara.endpos = prop:WorldSpaceCenter() + Vector(0, 0, -250)
+	tracepara.filter = prop
+	local trace = util.TraceLine(tracepara)
+
+	if trace.Hit then
+	    ParticlePlayNet("boomdust2", trace.HitPos, 0.5)
+	end
+
+
 	if IsFirstTimePredicted() then
 	    prop:EmitSound("ambient/explosions/explode_4.wav", 160, 100, 1, CHAN_AUTO)
 	end

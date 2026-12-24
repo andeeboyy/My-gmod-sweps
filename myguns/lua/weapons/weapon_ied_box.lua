@@ -261,16 +261,26 @@ function SWEP:PrimaryAttack()
 
 
 
-	ParticlePlayNet("boomspikes", prop:GetPos(), 2)
+	ParticlePlayNet("boomspikes", prop:GetPos(), 1)
 
+	local tracepara = {}
+	tracepara.mask = MASK_SOLID
+	tracepara.start = prop:WorldSpaceCenter()
+        tracepara.endpos = prop:WorldSpaceCenter() + Vector(0, 0, -500)
+	tracepara.filter = prop
+	local trace = util.TraceLine(tracepara)
 
-	ParticlePlayNet("boom", prop:GetPos(), 2)
+	if trace.Hit then
+	    ParticlePlayNet("boomdust2", trace.HitPos, 1)
+	end
+
+	ParticlePlayNet("boom", prop:GetPos(), 1)
 
 
 	local postracepara = {}
 	postracepara.start = prop:WorldSpaceCenter()
         postracepara.endpos = prop:GetPos() + Vector(0, 0, 510)
-	postracepara.mask = MASK_SOLID
+	postracepara.mask = MASK_NPCSOLID_BRUSHONLY
 	postracepara.filter = prop
 	local postrace = util.TraceLine(postracepara)
     	for i = 1, 100 do
@@ -279,15 +289,14 @@ function SWEP:PrimaryAttack()
 
 	    local vector = angle:Forward() * math.Rand(500, 2500) + prop:GetPos()
 
-	    local tracepara = {}
 	    tracepara.start = Vector(vector.x, vector.y, postrace.HitPos.z - 10)
             tracepara.endpos = vector + Vector(0, 0, -500)
-	    tracepara.mask = MASK_SOLID
-	    local trace = util.TraceLine(tracepara)
+	    
+	    trace = util.TraceLine(tracepara)
 
 	    local surfpos = trace.HitPos
 	    if trace.Hit then
-	    	ParticlePlayNet("boomdust", surfpos, 2)
+	    	ParticlePlayNet("boomdust", surfpos, 1)
 	    end
     	end
 

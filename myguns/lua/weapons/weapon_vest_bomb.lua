@@ -191,6 +191,17 @@ function SWEP:Explode()
 
     ParticlePlayNet("boomspikes", self:GetOwner():GetPos(), 1)
 
+    local tracepara = {}
+    tracepara.mask = MASK_SOLID
+    tracepara.start = plr:WorldSpaceCenter()
+    tracepara.endpos = plr:WorldSpaceCenter() + Vector(0, 0, -500)
+    tracepara.filter = plr
+    local trace = util.TraceLine(tracepara)
+
+    if trace.Hit then
+	ParticlePlayNet("boomdust2", trace.HitPos, 1)
+    end
+
     ParticlePlayNet("boom", self:GetOwner():GetPos(), 1)
 
     local postracepara = {}
@@ -213,7 +224,7 @@ function SWEP:Explode()
 
         local surfpos = trace.HitPos
         if trace.Hit then
-            ParticlePlayNet("boomdust", surfpos, 2)
+            ParticlePlayNet("boomdust", surfpos, 1)
         end
     end
 

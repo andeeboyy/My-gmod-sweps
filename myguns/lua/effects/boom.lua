@@ -32,16 +32,16 @@ function EFFECT:Init(data)
 	    particle:SetDieTime(math.Rand(8, 10))
 	    particle:SetStartAlpha(255)
 	    particle:SetEndAlpha(0)
-	    particle:SetStartSize(scale * 250)
-	    particle:SetEndSize(scale * math.Rand(500, 750))
+	    particle:SetStartSize(scale * 500)
+	    particle:SetEndSize(scale * math.Rand(750, 1000))
 	    particle:SetRollDelta(math.Rand(-3, 3))
 	    particle:SetColor(75, 75, 75)
 
 	    local angle = Angle(math.Rand(-180, 180), math.Rand(-180, 180), math.Rand(-180, 180))
 	    local vector = angle:Forward() * math.Rand(-1, 1)
 
-	    particle:SetVelocity(vector * (scale * 500))
-	    particle:SetAirResistance(scale * 25)
+	    particle:SetVelocity(vector * (scale * 2500))
+	    particle:SetAirResistance(scale * 250)
 	end
     end
 end
