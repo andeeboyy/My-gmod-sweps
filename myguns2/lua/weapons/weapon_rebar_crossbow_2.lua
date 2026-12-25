@@ -441,10 +441,10 @@ function SWEP:PrimaryAttack()
 
     if !trace.Hit then
         prop:SetPos(self:GetOwner():GetShootPos() + dir * 50)
-	rebar:SetPos(self:GetOwner():GetShootPos() + dir * 40)
+	 rebar:SetPos(self:GetOwner():GetShootPos() + dir * 40)
     else
         prop:SetPos(self:GetOwner():GetShootPos())
-	rebar:SetPos(self:GetOwner():GetShootPos() + dir * -10)
+	 rebar:SetPos(self:GetOwner():GetShootPos() + dir * -10)
     end
     
     
@@ -474,7 +474,7 @@ function SWEP:PrimaryAttack()
 
 	 local angle = (colData.HitPos - prop:WorldSpaceCenter()):Angle()
 	 tracepara.start = colData.HitPos - angle:Forward() * 25
-         tracepara.endpos = colData.HitPos + angle:Forward() * 500
+        tracepara.endpos = colData.HitPos + angle:Forward() * 500
 	 tracepara.filter = filterfunc
 	 trace = util.TraceLine(tracepara)
 
@@ -543,8 +543,36 @@ function SWEP:PrimaryAttack()
 
 	     if dmg:GetDamage() > 15 then
 	     	  colData.HitEntity:TakeDamageInfo(dmg)
-		  if !soundplayed and IsValid(colData.HitObject) and hitobjmaterials[colData.HitObject:GetMaterial()] then
-		      playsoundent(victim, "weapons/crossbow/bolt_skewer1.wav", 100, 100, 1)
+		  if !soundplayed then
+		      local targetpos = victim:GetBonePosition(0)
+		      if !targetpos then
+			   targetpos = victim:WorldSpaceCenter()
+		      end
+		      tracepara.start = targetpos - angle:Forward() * 25
+		      tracepara.endpos = targetpos + angle:Forward() * 25
+		      trace = util.TraceLine(tracepara)
+		      if hitmaterials[trace.MatType] then
+		          playsoundent(victim, "weapons/crossbow/bolt_skewer1.wav", 100, 100, 1)
+		  	   local fx = EffectData()
+			   fx:SetOrigin(colData.HitPos)
+			   fx:SetSurfaceProp(trace.SurfaceProps)
+			   fx:SetHitBox(trace.HitBox)
+			   fx:SetEntity(victim)
+	     		   local clr = colData.HitEntity:GetBloodColor()
+	     		   if clr then
+	         		fx:SetColor(clr)
+	     		   else
+	         		local bloodmatclr = {
+	 	      		    [MAT_FLESH] = BLOOD_COLOR_RED,
+		      		    [MAT_BLOODYFLESH] = BLOOD_COLOR_RED,
+		      		    [MAT_ALIENFLESH] = BLOOD_COLOR_YELLOW,
+		      		    [MAT_ANTLION] = BLOOD_COLOR_ANTLION
+	         		}
+	         	 	fx:SetColor(bloodmatclr[trace.MatType] or DONT_BLEED)
+	     		   end
+			   util.Effect("Impact", fx)
+			   util.Effect("BloodImpact", fx)
+		      end
 		  end
 	     end
 	 end
