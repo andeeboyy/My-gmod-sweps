@@ -561,7 +561,7 @@ function SWEP:PrimaryAttack()
 
     physobj:SetMaterial("Metal")
 
-    physobj:SetVelocity(plr:GetVelocity() + (dir * 500000))
+    physobj:ApplyForceCenter(plr:GetVelocity() + (dir * 50000000))
 
     self:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
     self:GetOwner():SetAnimation(PLAYER_ATTACK1)
