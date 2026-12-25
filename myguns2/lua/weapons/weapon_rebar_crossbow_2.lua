@@ -515,7 +515,7 @@ function SWEP:PrimaryAttack()
 
 
 	     
-	     local dmgvalue = colData.HitSpeed:Length() / 100
+	     local dmgvalue = colData.HitSpeed:Length() / 30
 
 	     dmg:SetDamage(dmgvalue)
 	     if trace.HitGroup == HITGROUP_HEAD then
