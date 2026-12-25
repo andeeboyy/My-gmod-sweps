@@ -402,6 +402,7 @@ local hitobjmaterials = {
 
 -- shoot
 function SWEP:PrimaryAttack()
+    if CLIENT then return end
     local plr = self:GetOwner()
     if self:Clip1() < 1 then
 	 self:SetNextPrimaryFire(CurTime() + 0.1)
@@ -564,7 +565,7 @@ function SWEP:PrimaryAttack()
 
     self:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
     self:GetOwner():SetAnimation(PLAYER_ATTACK1)
-    self:EmitSound("weapons/crossbow/bolt_fly4.wav", 75, 100, 1, CHAN_WEAPON)
+    playsoundent(self, "weapons/crossbow/bolt_fly4.wav", 75, 100, 1)
     playsoundent(self, "weapons/crossbow/reload1.wav", 75, 100, 1)
 
     self:SetNextPrimaryFire(CurTime() + 1.25)
@@ -593,7 +594,7 @@ function SWEP:Reload()
     shot = 0
     self:DefaultReload(ACT_VM_RELOAD)
     if self:Clip1() < self:GetMaxClip1() then
-	self:EmitSound("weapons/crossbow/reload1.wav", 65, 100, 0.65, CHAN_WEAPON)
+	playsoundent(self, "weapons/crossbow/reload1.wav", 65, 100, 1)
 	if SERVER then
 	    self:GetOwner():SprintDisable()
 	end
