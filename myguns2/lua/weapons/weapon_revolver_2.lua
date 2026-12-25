@@ -29,6 +29,33 @@ if CLIENT then
 	["$no_draw"] = 1
     })
 end
+if CLIENT then
+    net.Receive("resetviewmodelsubmaterials", function()
+	local viewmodel = net.ReadEntity()
+	local plr = net.ReadPlayer()
+
+	if plr == LocalPlayer() then
+
+	    local vmodel = LocalPlayer():GetViewModel()
+	    if viewmodel == vmodel then
+
+    		vmodel:SetSubMaterial(1)
+    		vmodel:SetSubMaterial(2)
+    		vmodel:SetSubMaterial(3)
+	    end
+	end
+    end)
+end
+
+local function ResetSubMaterials(vm, plr)
+    if SERVER then
+    	util.AddNetworkString("resetviewmodelsubmaterials")
+    	net.Start("resetviewmodelsubmaterials")
+    	net.WriteEntity(vm)
+    	net.WritePlayer(plr)
+    	net.Broadcast()
+    end
+end
 
 if CLIENT then
     net.Receive("resetaimangles", function()
@@ -344,6 +371,10 @@ function SWEP:Think()
 end
 
 function SWEP:Deploy()
+    self.plr = self:GetOwner()
+
+    local owner = self:GetOwner()
+
     if GetConVar("sv_myguns2_enabled"):GetFloat() < 1 then
 	self:Remove()
 	return
@@ -358,6 +389,16 @@ function SWEP:Deploy()
     end
 
     self:SetHoldType("revolver")
+
+    hook.Add("DoPlayerDeath", self, function(plr)
+	print(plr:GetPos())
+	print(owner:GetPos())
+	if IsValid(plr) and IsValid(owner) and plr:GetPos() == owner:GetPos() then
+	    ResetSubMaterials(owner:GetViewModel(), owner)
+	    hook.Remove("DoPlayerDeath", self)
+    	end
+    end)
+
     return true
 end
 
@@ -372,6 +413,9 @@ function SWEP:Holster()
 	if arm and SERVER then
 	    self:GetOwner():ManipulateBoneAngles(arm, Angle(0, 0, 0))
 	end
+    end
+    if !IsValid(self) or IsValid(self:GetOwner()) or self:GetOwner() ~= self.plr then
+    	hook.Remove("DoPlayerDeath", self)
     end
 
     self:GetOwner():SetFOV(0, 0, self)
