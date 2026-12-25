@@ -238,12 +238,12 @@ function SWEP:Reload()
 	    	self.reloading = self.reloading - 1
 	    end
 	end)
-	timer.Simple(2, function()
+	timer.Simple(2.05, function()
 	    if IsValid(self) then
 	    	self.candothing = 0
 	    end
 	end)
-    	timer.Simple(2.05, function()
+    	timer.Simple(2, function()
 	    if IsValid(self) and self.candothing == 1 then
 		self.canads = 1
 		if SERVER and IsValid(self) and IsValid(self:GetOwner()) then
