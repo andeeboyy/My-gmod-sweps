@@ -777,7 +777,7 @@ function SWEP:Deploy()
     self:SetHoldType("ar2")
     timer.Simple(0.5, function()
 	if IsValid(self) and IsValid(self:GetOwner()) then
-    	    CreateScope(self, self:GetOwner(), Vector(0, -4.55, -5.5), Angle(180, -90, 0), 0.015, "ValveBiped.Crossbow_base", 16, Vector(0, 0, 4.265), Angle(90, 270, 0), 204, true, Vector(0, -11, 0))
+    	    CreateScope(self, self:GetOwner(), Vector(0, -4.55, -5.5), Angle(180, -90, 0), 0.015, "ValveBiped.Crossbow_base", 16, Vector(0, 0, 4.2), Angle(90, 270, 0), 204, true, Vector(0, -11, 0))
 	end
     end)
     return true
