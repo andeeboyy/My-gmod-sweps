@@ -456,7 +456,7 @@ function SWEP:PrimaryAttack()
     prop:AddSpawnFlags(1048576)
     prop:SetPhysicsAttacker(plr, 10)
     prop:SetKeyValue("health", 100)
-    prop:SetKeyValue("massScale", 3.5)
+    prop:SetKeyValue("massScale", 2)
 
     local function Damage(collider, colData)
 	 local victim = colData.HitEntity
