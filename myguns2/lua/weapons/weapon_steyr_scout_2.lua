@@ -24,10 +24,22 @@ SWEP.candothing = 1
 
 if CLIENT then
     net.Receive("createscopert2", function()
-	local wpn = net.ReadEntity()
-	local plr = net.ReadPlayer()
-	if LocalPlayer() ~= plr or LocalPlayer():GetActiveWeapon() ~= wpn then return end
-	wpn.calcoffset = net.ReadVector()
+	 local wpn = net.ReadEntity()
+	 local plr = net.ReadPlayer()
+	 if LocalPlayer() ~= plr or LocalPlayer():GetActiveWeapon() ~= wpn then return end
+	 wpn.calcoffset = net.ReadVector()
+	 wpn.scopeangoffset = net.ReadAngle()
+	 wpn.viewsize = net.ReadFloat()
+	 wpn.calcinvertyaw = net.ReadBool()
+    end)
+end
+
+if CLIENT then
+    net.Receive("createscopert3", function()
+	 local wpn = net.ReadEntity()
+	 local plr = net.ReadPlayer()
+	 if LocalPlayer() ~= plr or LocalPlayer():GetActiveWeapon() ~= wpn then return end
+	 wpn.viewoffset = net.ReadVector()
     end)
 end
 
@@ -42,9 +54,9 @@ if CLIENT then
 	local lookupbone = net.ReadString()
 	local zoom = net.ReadDouble()
 	
-        if LocalPlayer() ~= plr or LocalPlayer():GetActiveWeapon() ~= wpn or !wpn.calcoffset then return end
+       if LocalPlayer() ~= plr or LocalPlayer():GetActiveWeapon() ~= wpn or !wpn.calcoffset then return end
 
-	
+	if !wpn.viewoffset or !wpn.calcoffset or !wpn.viewsize or !wpn.scopeangoffset then return end
 
 	local vm = plr:GetViewModel()
 
@@ -76,8 +88,9 @@ if CLIENT then
 	    local eyeang = plr:EyeAngles()
 	    local eyepos = plr:GetShootPos()
 
-	    ang:RotateAroundAxis(ang:Right(), -90)
-	    ang:RotateAroundAxis(ang:Forward(), 270)
+	    ang:RotateAroundAxis(ang:Up(), wpn.scopeangoffset.y)
+	    ang:RotateAroundAxis(ang:Right(), wpn.scopeangoffset.p)
+	    ang:RotateAroundAxis(ang:Forward(), wpn.scopeangoffset.r)
 	
 	    scopepos = pos + ang:Forward() * wpn.calcoffset.x + ang:Right() * wpn.calcoffset.y + ang:Up() * wpn.calcoffset.z
 	
@@ -97,7 +110,7 @@ if CLIENT then
 
 	    cam.Start2D()
 
-	    local size = 204
+	    local size = wpn.viewsize
 
 
 
@@ -114,23 +127,29 @@ if CLIENT then
 
 	    local diff = eyepos - pos
 
-	    local xoff = math.Clamp(diff:Dot(eyeang:Right() * -30), -350, 350)
+	    local value = 30
+
+	    if wpn.calcinvertyaw then
+		value = value * -1
+	    end
+
+	    local xoff = math.Clamp(diff:Dot(eyeang:Right() * value), -350, 350)
 	    local yoff = math.Clamp(diff:Dot(eyeang:Up() * 30), -350, 350)
 
 	    surface.SetDrawColor(255, 255, 255, 255)
 	    surface.SetMaterial(cmat)
 
 
-	    surface.DrawTexturedRect((256 - size / 2) + xoff, (256 - size / 2) + yoff, size, size)
+	    surface.DrawTexturedRect((256 - size / 2) + xoff + wpn.viewoffset.x, (256 - size / 2) + yoff + wpn.viewoffset.y, size, size)
 
 	    
 	    render.OverrideBlend(false)
 	    surface.SetDrawColor(0, 0, 0, 255)
 
-	    surface.DrawRect(((256 - size / 2) + xoff) + size, (256 - size / 2) + yoff, size * 3, size * 3)
-	    surface.DrawRect(((256 - size / 2) + xoff), (256 - size / 2) + yoff, size * -3, size * 3)
-	    surface.DrawRect(((256 - size / 2) + xoff) - size * 3, ((256 - size / 2) + yoff) - size * 3, size * 6, size * 3)
-	    surface.DrawRect((256 - size / 2) + xoff, ((256 - size / 2) + yoff) + size, size, size * 3)
+	    surface.DrawRect(((256 - size / 2) + xoff) + size + wpn.viewoffset.x, (256 - size / 2) + yoff + wpn.viewoffset.y, size * 3, size * 3)
+	    surface.DrawRect(((256 - size / 2) + xoff) + wpn.viewoffset.x, (256 - size / 2) + yoff + wpn.viewoffset.y, size * -3, size * 3)
+	    surface.DrawRect(((256 - size / 2) + xoff) - size * 3 + wpn.viewoffset.x, ((256 - size / 2) + yoff) - size * 3 + wpn.viewoffset.y, size * 6, size * 3)
+	    surface.DrawRect((256 - size / 2) + xoff + wpn.viewoffset.x, ((256 - size / 2) + yoff) + size + wpn.viewoffset.y, size, size * 3)
 
 
 
@@ -208,7 +227,7 @@ if CLIENT then
     end)
 end
     
-local function CreateScope(wp, plr, offset, angoffset, scale, bone, zoom, calcoffset)
+local function CreateScope(wp, plr, offset, angoffset, scale, bone, zoom, calcoffset, scopeangoffset, viewsize, calcinvertyaw, viewoffset)
     if SERVER then
     	util.AddNetworkString("createscopert")
     	net.Start("createscopert")
@@ -227,6 +246,17 @@ local function CreateScope(wp, plr, offset, angoffset, scale, bone, zoom, calcof
     	net.WriteEntity(wp)
     	net.WritePlayer(plr)
 	net.WriteVector(calcoffset)
+	net.WriteAngle(scopeangoffset)
+	net.WriteFloat(viewsize)
+	net.WriteBool(calcinvertyaw)
+    	net.Broadcast()
+    end
+    if SERVER then
+    	util.AddNetworkString("createscopert3")
+    	net.Start("createscopert3")
+    	net.WriteEntity(wp)
+    	net.WritePlayer(plr)
+	net.WriteVector(viewoffset)
     	net.Broadcast()
     end
 end
@@ -608,7 +638,7 @@ function SWEP:Deploy()
     self:SetHoldType("ar2")
     timer.Simple(0.5, function()
 	if IsValid(self) and IsValid(self:GetOwner()) then
-    	    CreateScope(self, self:GetOwner(), Vector(0, -5.065, -6.25), Angle(0, -90, 0), 0.015, "v_weapon.scout_Parent", 8, Vector(0, 0, 5.15))
+    	    CreateScope(self, self:GetOwner(), Vector(0, -5.065, -6.25), Angle(0, -90, 0), 0.015, "v_weapon.scout_Parent", 8, Vector(0, 0, 5.15), Angle(-90, 0, 270), 204, true, Vector(0, 0, 0))
 	end
     end)
     return true
