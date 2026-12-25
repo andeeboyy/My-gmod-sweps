@@ -22,6 +22,8 @@ SWEP.sprinton = 1
 
 SWEP.candothing = 1
 
+SWEP.nextReload = 0
+
 if CLIENT then
     net.Receive("createscopert2", function()
 	 local wpn = net.ReadEntity()
@@ -54,7 +56,7 @@ if CLIENT then
 	local lookupbone = net.ReadString()
 	local zoom = net.ReadDouble()
 	
-       if LocalPlayer() ~= plr or LocalPlayer():GetActiveWeapon() ~= wpn or !wpn.calcoffset then return end
+        if LocalPlayer() ~= plr or LocalPlayer():GetActiveWeapon() ~= wpn or !wpn.calcoffset then return end
 
 	if !wpn.viewoffset or !wpn.calcoffset or !wpn.viewsize or !wpn.scopeangoffset then return end
 
@@ -405,8 +407,10 @@ function SWEP:PrimaryAttack()
 	 self:SetNextPrimaryFire(CurTime() + 0.1)
 	 return
     else
-	 emptyshot = 0
+	emptyshot = 0
     end
+
+    self.nextReload = CurTime() + 0.65
 
     if self.aimoffset == nil then
 	self.aimoffset = Angle(0, 0, 0)
@@ -581,6 +585,7 @@ end
 -- reload the magazine to shoot more bullets
 
 function SWEP:Reload()
+    if self.nextReload > CurTime() then return end
     if self:Ammo1() > 0 and self:Clip1() < self:GetMaxClip1() and !self:GetOwner():KeyDown(IN_SPEED) and self.ads == 0 then
         self:GetOwner():SetAnimation(PLAYER_RELOAD)
     end
@@ -588,7 +593,7 @@ function SWEP:Reload()
     shot = 0
     self:DefaultReload(ACT_VM_RELOAD)
     if self:Clip1() < self:GetMaxClip1() then
-	self:EmitSound("weapons/crossbow/reload1.wav", 75, 100, 1, CHAN_WEAPON)
+	self:EmitSound("weapons/crossbow/reload1.wav", 65, 100, 1, CHAN_WEAPON)
 	if SERVER then
 	    self:GetOwner():SprintDisable()
 	end
