@@ -473,7 +473,7 @@ function SWEP:PrimaryAttack()
 
 	 local angle = (colData.HitPos - prop:WorldSpaceCenter()):Angle()
 	 tracepara.start = colData.HitPos - angle:Forward() * 25
-        tracepara.endpos = colData.HitPos + angle:Forward() * 500
+         tracepara.endpos = colData.HitPos + angle:Forward() * 500
 	 tracepara.filter = filterfunc
 	 trace = util.TraceLine(tracepara)
 
@@ -515,7 +515,7 @@ function SWEP:PrimaryAttack()
 
 
 	     
-	     local dmgvalue = colData.HitSpeed:Length() / 25
+	     local dmgvalue = colData.HitSpeed:Length() / 100
 
 	     dmg:SetDamage(dmgvalue)
 	     if trace.HitGroup == HITGROUP_HEAD then
@@ -565,7 +565,7 @@ function SWEP:PrimaryAttack()
     self:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
     self:GetOwner():SetAnimation(PLAYER_ATTACK1)
     self:EmitSound("weapons/crossbow/bolt_fly4.wav", 75, 100, 1, CHAN_WEAPON)
-    playsoundent(self, "weapons/crossbow/reload1.wav", 100, 100, 1)
+    playsoundent(self, "weapons/crossbow/reload1.wav", 75, 100, 1)
 
     self:SetNextPrimaryFire(CurTime() + 1.25)
     self:TakePrimaryAmmo(1)
@@ -593,7 +593,7 @@ function SWEP:Reload()
     shot = 0
     self:DefaultReload(ACT_VM_RELOAD)
     if self:Clip1() < self:GetMaxClip1() then
-	self:EmitSound("weapons/crossbow/reload1.wav", 65, 100, 1, CHAN_WEAPON)
+	self:EmitSound("weapons/crossbow/reload1.wav", 65, 100, 0.65, CHAN_WEAPON)
 	if SERVER then
 	    self:GetOwner():SprintDisable()
 	end
