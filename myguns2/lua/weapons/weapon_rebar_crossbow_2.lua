@@ -522,7 +522,7 @@ function SWEP:PrimaryAttack()
 
 	     dmg:SetDamage(dmgvalue)
 	     if trace.HitGroup == HITGROUP_HEAD then
-		  dmg:SetDamage(dmgvalue * 2)
+		  dmg:SetDamage(dmgvalue * 5)
 	     else
 		  if trace.HitGroup > 3 then
 		      dmg:SetDamage(dmgvalue * 0.25)
@@ -811,7 +811,7 @@ function SWEP:Deploy()
     end
 
     self:SetHoldType("ar2")
-    timer.Simple(0.5, function()
+    timer.Simple(0.25, function()
 	if IsValid(self) and IsValid(self:GetOwner()) then
     	    CreateScope(self, self:GetOwner(), Vector(0, -4.55, -5.5), Angle(180, -90, 0), 0.015, "ValveBiped.Crossbow_base", 16, Vector(0, 0, 4.2), Angle(90, 270, 0), 204, true, Vector(0, -11, 0))
 	end
