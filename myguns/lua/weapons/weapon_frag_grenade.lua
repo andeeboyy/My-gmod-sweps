@@ -155,14 +155,6 @@ local function throw(time, ent, toss, deathgrenade, plr)
 	    grenade()
 	end)
     else
-	if self.primed2 == 1 and self.specialpullpin == 0 then
-    	    local extrasound = ents.Create("base_gmodentity")
-    
-    	    extrasound:Spawn()
-   	    extrasound:SetPos(ent:GetPos())
-    	    extrasound:EmitSound("weapons/smg1/switch_single.wav", 100, 90, 1, CHAN_WEAPON)
-      	    extrasound:Remove()
-	end
 	grenade()
     end
     timer.Simple(1, function()
@@ -445,6 +437,7 @@ function SWEP:PrimaryAttack()
     	self.starttime = CurTime()
 	self.timerrunning = self.timerrunning + 1
 	timer.Simple(5.25, function()
+	    if !IsValid(self) then return end
 	    self.timerrunning = self.timerrunning - 1
 	    if self.threw == 0 and self.timerrunning < 1 then
 		self.primed = 0
