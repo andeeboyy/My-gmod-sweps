@@ -461,7 +461,9 @@ function SWEP:PrimaryAttack()
 
     local function Damage(collider, colData)
 	 local victim = colData.HitEntity
-
+	 if colData.HitSpeed:Length() > 1000 then
+	     prop:EmitSound("weapons/crossbow/hit1.wav", colData.HitSpeed:Length() / 50, 100, 1)
+	 end
 	 local soundplayed = false
 
 	 local function filterfunc(ent)
@@ -478,7 +480,7 @@ function SWEP:PrimaryAttack()
 	 tracepara.filter = filterfunc
 	 trace = util.TraceLine(tracepara)
 
-	 if colData.HitSpeed:Length() > 500 then
+	 if colData.HitSpeed:Length() > 2500 then
 	     local fx = EffectData()
 	 
 	     local entity = colData.HitEntity
@@ -503,9 +505,9 @@ function SWEP:PrimaryAttack()
 	     end
 	     util.Effect("Impact", fx)
 	     if hitmaterials[trace.MatType] then
-	     	  util.Effect("BloodImpact", fx)
-		  soundplayed = true
-		  playsoundent(victim, "weapons/crossbow/bolt_skewer1.wav", 100, 100, 1)
+	     	 util.Effect("BloodImpact", fx)
+		 soundplayed = true
+		 playsoundent(victim, "weapons/crossbow/bolt_skewer1.wav", 100, 100, 1)
 	     end
 
 	 end
@@ -541,7 +543,7 @@ function SWEP:PrimaryAttack()
 	     end
 	     dmg:SetDamageType(DMG_SLASH)
 
-	     if dmg:GetDamage() > 15 then
+	     if dmg:GetDamage() > 20 then
 	     	  colData.HitEntity:TakeDamageInfo(dmg)
 		  if !soundplayed then
 		      local targetpos = victim:GetBonePosition(0)
