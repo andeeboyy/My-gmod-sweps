@@ -440,10 +440,10 @@ function SWEP:PrimaryAttack()
 
     if !trace.Hit then
         prop:SetPos(self:GetOwner():GetShootPos() + dir * 50)
-	 rebar:SetPos(self:GetOwner():GetShootPos() + dir * 40)
+	rebar:SetPos(self:GetOwner():GetShootPos() + dir * 40)
     else
         prop:SetPos(self:GetOwner():GetShootPos())
-	 rebar:SetPos(self:GetOwner():GetShootPos() * -10)
+	rebar:SetPos(self:GetOwner():GetShootPos() + dir * -10)
     end
     
     
