@@ -299,7 +299,7 @@ local function playsoundent(ent, soundname, sndlevel, pitch, vol, dsp, filter)
 	    	extrasound:SetPos(ent:WorldSpaceCenter() + (ent:WorldSpaceCenter() - extrasound:GetPos()))
 	    else
 		hook.Remove("Think", extrasound)
-
+		extrasound:Remove()
 	    end
 	end)
 	local snd = CreateSound(extrasound, soundname, filter)
@@ -476,7 +476,7 @@ function SWEP:PrimaryAttack()
 
 	 local angle = (colData.HitPos - prop:WorldSpaceCenter()):Angle()
 	 tracepara.start = colData.HitPos - angle:Forward() * 25
-        tracepara.endpos = colData.HitPos + angle:Forward() * 500
+         tracepara.endpos = colData.HitPos + angle:Forward() * 500
 	 tracepara.filter = filterfunc
 	 trace = util.TraceLine(tracepara)
 
@@ -507,7 +507,6 @@ function SWEP:PrimaryAttack()
 	     if hitmaterials[trace.MatType] then
 	     	 util.Effect("BloodImpact", fx)
 		 soundplayed = true
-		 playsoundent(victim, "weapons/crossbow/bolt_skewer1.wav", 100, 100, 1)
 	     end
 
 	 end
@@ -518,7 +517,7 @@ function SWEP:PrimaryAttack()
 
 
 	     
-	     local dmgvalue = colData.HitSpeed:Length() / 30
+	     local dmgvalue = colData.HitSpeed:Length() / 35
 
 	     dmg:SetDamage(dmgvalue)
 	     if trace.HitGroup == HITGROUP_HEAD then
@@ -554,7 +553,6 @@ function SWEP:PrimaryAttack()
 		      tracepara.endpos = targetpos + angle:Forward() * 25
 		      trace = util.TraceLine(tracepara)
 		      if hitmaterials[trace.MatType] then
-		          playsoundent(victim, "weapons/crossbow/bolt_skewer1.wav", 100, 100, 1)
 		  	   local fx = EffectData()
 			   fx:SetOrigin(colData.HitPos)
 			   fx:SetSurfaceProp(trace.SurfaceProps)
