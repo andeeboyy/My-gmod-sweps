@@ -326,11 +326,15 @@ function SWEP:Deploy()
     self.candeploy = 0
     self.timerRunning = self.timerRunning + 1
     timer.Simple(2, function()
-	self.timerRunning = self.timerRunning - 1
+	if IsValid(self) then
+	    self.timerRunning = self.timerRunning - 1
+	end
     end)
     timer.Simple(2, function()
-	if self.timerRunning == 0 then
-	    self.candeploy = 1
+	if IsValid(self) then
+	    if self.timerRunning == 0 then
+	    	self.candeploy = 1
+	    end
 	end
     end)
 
