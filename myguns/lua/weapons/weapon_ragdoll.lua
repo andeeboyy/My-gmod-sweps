@@ -11,9 +11,9 @@ local function TransferBodygroups(source, target)
 	target:SetSkin(source:GetSkin())
     end
 end
-local viewmode = 1
-local candeploy = 1
-local timerRunning = 0
+SWEP.viewmode = 1
+SWEP.candeploy = 1
+SWEP.timerRunning = 0
 
 -- spawnmenu
 SWEP.Spawnable = true
@@ -21,7 +21,7 @@ SWEP.PrintName = "Ragdoll"
 SWEP.Base = "weapon_base"
 SWEP.Category = "my guns - Other"
 SWEP.Purpose = "\nRagdoll!\n\nHold jump to bring your head up.\n\nHold sprint to move slightly.\n\nPrimary and Secondary attack lunge the corresponding arm on the side forward.\n\nUse left and right movement keys to grab things.\n\nUse no-clip flight,\nwith your no-clip key,\nyou can use run to move,\nand hold duck to slow down.\n\nUse the reload key to change view mode."
--- viewmodel
+-- self.viewmodel
 SWEP.ViewModel = "models/props_junk/PopCan01a.mdl"
 SWEP.WorldModel = "models/props_junk/PopCan01a.mdl"
 SWEP.UseHands = true
@@ -56,7 +56,7 @@ function SWEP:Deploy()
     if CLIENT then return end
     local plr = self:GetOwner()
     if !plr:Alive() then return end
-    if candeploy == 0 then
+    if self.candeploy == 0 then
 	timer.Simple(0, function()
 	    plr:Give("weapon_swep")
 	    plr:SelectWeapon("weapon_swep")
@@ -148,7 +148,7 @@ function SWEP:Deploy()
 
 	if !IsValid(ragdoll) or ragdoll:IsMarkedForDeletion() then
 
-	    candeploy = 1
+	    self.candeploy = 1
 	    self.ignoreblock = 1
     	    hook.Remove("Tick", savedhookname)
 	    hook.Remove("EntityTakeDamage", savedhookname2)
@@ -213,17 +213,22 @@ function SWEP:Deploy()
 	headang:RotateAroundAxis(headang:Forward(), 180)
 
 	if plr:KeyPressed(IN_RELOAD) then
-	    viewmode = viewmode + 1
-	    if viewmode > 2 then
-		viewmode = 1
+	    self.viewmode = self.viewmode + 1
+	    if self.viewmode > 3 then
+		self.viewmode = 1
 	    end
 	end
 
 	if IsValid(self) and IsValid(self.camfollow) then
-	    if IsValid(self) and IsValid(plr) and viewmode == 1 then
+	    if IsValid(self) and IsValid(plr) and self.viewmode == 1 then
+	    	self.camfollow:SetAngles(Angle(plr:EyeAngles().pitch, plr:EyeAngles().yaw, plr:EyeAngles().roll))
+		self.camfollow:SetPos(ragdoll:GetBonePosition(head) + plr:EyeAngles():Forward() * 5)
+	    end
+	    if IsValid(self) and IsValid(plr) and self.viewmode == 2 then
 	    	self.camfollow:SetAngles(Angle(plr:EyeAngles().pitch, plr:EyeAngles().yaw, headang.roll))
 		self.camfollow:SetPos(ragdoll:GetBonePosition(head) + plr:EyeAngles():Forward() * 5)
-	    else
+	    end
+	    if IsValid(self) and IsValid(plr) and self.viewmode == 3 then
 		self.camfollow:SetAngles(headang)
 		self.camfollow:SetPos(ragdoll:GetBonePosition(head) + self.camfollow:GetForward() * 5)
 	    end
@@ -246,11 +251,8 @@ function SWEP:Deploy()
 
 
 
-	if plr:KeyPressed(IN_MOVELEFT) then
-	    if IsValid(self.weldL) then
-		plr:PrintMessage(4, "Let go with left hand")
-		self.weldL:Remove()
-	    else
+	if plr:KeyDown(IN_MOVELEFT) then
+	    if !IsValid(self.weldL) then
 	    	local hand = ragdoll:LookupBone("ValveBiped.Bip01_L_Hand")
 	    	local handmatrix = ragdoll:GetBoneMatrix(hand)
 	    	local handang = handmatrix:GetAngles()
@@ -260,20 +262,22 @@ function SWEP:Deploy()
 	    	tracepara.mask = MASK_PLAYERSOLID
 	    	tracepara.filter = ragdoll
 	    	tracepara.start = ragdoll:GetBonePosition(hand)
-            	tracepara.endpos = handang:Forward() * 10 + ragdoll:GetBonePosition(hand)
-	    	local trace = util.TraceLine(tracepara)
+            	tracepara.endpos = handang:Forward() * 15 + ragdoll:GetBonePosition(hand)
+		tracepara.maxs = Vector(15, 15, 15)
+		tracepara.mins = Vector(-15, -15, -15)
+	    	local trace = util.TraceHull(tracepara)
 	    	if trace.Hit then
-		    plr:PrintMessage(4, "Grabbed with left hand")
 		    self.weldL = constraint.Weld(ragdoll, trace.Entity, handphys, trace.PhysicsBone)
 	    	end
 	    end
+	else
+	    if IsValid(self.weldL) then
+		self.weldL:Remove()
+	    end
 	end
 
-	if plr:KeyPressed(IN_MOVERIGHT) then
-	    if IsValid(self.weldR) then
-		plr:PrintMessage(4, "Let go with right hand")
-		self.weldR:Remove()
-	    else
+	if plr:KeyDown(IN_MOVERIGHT) then
+	    if !IsValid(self.weldR) then
 	    	local hand = ragdoll:LookupBone("ValveBiped.Bip01_R_Hand")
 	    	local handmatrix = ragdoll:GetBoneMatrix(hand)
 	    	local handang = handmatrix:GetAngles()
@@ -283,12 +287,17 @@ function SWEP:Deploy()
 	    	tracepara.mask = MASK_PLAYERSOLID
 	    	tracepara.filter = ragdoll
 	    	tracepara.start = ragdoll:GetBonePosition(hand)
-            	tracepara.endpos = handang:Forward() * 10 + ragdoll:GetBonePosition(hand)
-	    	local trace = util.TraceLine(tracepara)
+            	tracepara.endpos = handang:Forward() * 15 + ragdoll:GetBonePosition(hand)
+		tracepara.maxs = Vector(15, 15, 15)
+		tracepara.mins = Vector(-15, -15, -15)
+	    	local trace = util.TraceHull(tracepara)
 	    	if trace.Hit then
-		    plr:PrintMessage(4, "Grabbed with right hand")
 		    self.weldR = constraint.Weld(ragdoll, trace.Entity, handphys, trace.PhysicsBone)
 	    	end
+	    end
+	else
+	    if IsValid(self.weldR) then
+		self.weldR:Remove()
 	    end
 	end
 
@@ -314,14 +323,14 @@ function SWEP:Deploy()
 
     ragdoll:SetKeyValue("targetname", self.ragname)
 
-    candeploy = 0
-    timerRunning = timerRunning + 1
+    self.candeploy = 0
+    self.timerRunning = self.timerRunning + 1
     timer.Simple(2, function()
-	timerRunning = timerRunning - 1
+	self.timerRunning = self.timerRunning - 1
     end)
     timer.Simple(2, function()
-	if timerRunning == 0 then
-	    candeploy = 1
+	if self.timerRunning == 0 then
+	    self.candeploy = 1
 	end
     end)
 
@@ -343,13 +352,13 @@ function SWEP:Holster()
 	end
     end
 
-    if candeploy == 0 or ragdoll:GetVelocity():Length() > 150 or dissolving == 1 or ragdoll:IsOnFire() then
+    if self.candeploy == 0 or ragdoll:GetVelocity():Length() > 150 or dissolving == 1 or ragdoll:IsOnFire() then
 	if plr:Alive() then
 	    if plr:GetUseEntity():IsVehicle() and plr:KeyDown(IN_USE) then
-		candeploy = 1
+		self.candeploy = 1
 	    else
 		if self.ignoreblock == 1 then
- 	    	    candeploy = 1
+ 	    	    self.candeploy = 1
 		else
 		    return
 		end
@@ -363,7 +372,7 @@ function SWEP:Holster()
 	    end
 	end
 
-	candeploy = 1
+	self.candeploy = 1
 
 
 
@@ -430,14 +439,23 @@ function SWEP:PrimaryAttack()
     local plr = self:GetOwner()
     for _, ent in ipairs(ents.FindByName(self.ragname)) do
 	if !IsValid(ent) then return end
-	
+	local force = 100
+
+	if IsValid(self.weldL) and plr:KeyDown(IN_FORWARD) then
+ 	    force = force * -2
+	end
+
 	local armnum = ent:TranslateBoneToPhysBone(ent:LookupBone("ValveBiped.Bip01_L_UpperArm"))
 	local arm = ent:GetPhysicsObjectNum(armnum)
 	if !IsValid(arm) then return end
 	local aim = plr:EyeAngles():Forward()
 	local armdir = arm:GetAngles():Forward()
 	local rotateaxis = armdir:Cross(aim)
-	arm:ApplyTorqueCenter(rotateaxis * 100)
+	if IsValid(self.weldL) and plr:KeyDown(IN_FORWARD) then
+	    arm:SetVelocity(rotateaxis * force)
+	else
+	    arm:ApplyTorqueCenter(rotateaxis * force)
+	end
 
 	armnum = ent:TranslateBoneToPhysBone(ent:LookupBone("ValveBiped.Bip01_L_ForeArm"))
 	arm = ent:GetPhysicsObjectNum(armnum)
@@ -445,7 +463,11 @@ function SWEP:PrimaryAttack()
 	aim = plr:EyeAngles():Forward()
 	armdir = arm:GetAngles():Forward()
 	rotateaxis = armdir:Cross(aim)
-	arm:ApplyTorqueCenter(rotateaxis * 100)
+	if IsValid(self.weldL) and plr:KeyDown(IN_FORWARD) then
+	    arm:SetVelocity(rotateaxis * force)
+	else
+	    arm:ApplyTorqueCenter(rotateaxis * force)
+	end
 
 	armnum = ent:TranslateBoneToPhysBone(ent:LookupBone("ValveBiped.Bip01_L_Hand"))
 	arm = ent:GetPhysicsObjectNum(armnum)
@@ -453,7 +475,18 @@ function SWEP:PrimaryAttack()
 	aim = plr:EyeAngles():Forward()
 	armdir = arm:GetAngles():Forward()
 	rotateaxis = armdir:Cross(aim)
-	arm:ApplyTorqueCenter(rotateaxis * 100)
+	if IsValid(self.weldL) and plr:KeyDown(IN_FORWARD) then
+	    arm:SetVelocity(rotateaxis * force)
+	else
+	    arm:ApplyTorqueCenter(rotateaxis * force)
+	end
+
+	if IsValid(self.weldL) and plr:KeyDown(IN_FORWARD) then
+	    armnum = ent:TranslateBoneToPhysBone(ent:LookupBone("ValveBiped.Bip01_Head1"))
+	    arm = ent:GetPhysicsObjectNum(armnum)
+	    if !IsValid(arm) then return end
+	    arm:SetVelocity(plr:EyeAngles():Forward() * 150 + arm:GetVelocity())
+	end
     end
 end
 
@@ -461,14 +494,23 @@ function SWEP:SecondaryAttack()
     local plr = self:GetOwner()
     for _, ent in ipairs(ents.FindByName(self.ragname)) do
 	if !IsValid(ent) then return end
-	
+	local force = 100
+
+	if IsValid(self.weldR) and plr:KeyDown(IN_FORWARD) then
+ 	    force = force * -2
+	end
+
 	local armnum = ent:TranslateBoneToPhysBone(ent:LookupBone("ValveBiped.Bip01_R_UpperArm"))
 	local arm = ent:GetPhysicsObjectNum(armnum)
 	if !IsValid(arm) then return end
 	local aim = plr:EyeAngles():Forward()
 	local armdir = arm:GetAngles():Forward()
 	local rotateaxis = armdir:Cross(aim)
-	arm:ApplyTorqueCenter(rotateaxis * 100)
+	if IsValid(self.weldR) and plr:KeyDown(IN_FORWARD) then
+	    arm:SetAngleVelocity(rotateaxis * force)
+	else
+	    arm:ApplyTorqueCenter(rotateaxis * force)
+	end
 
 	armnum = ent:TranslateBoneToPhysBone(ent:LookupBone("ValveBiped.Bip01_R_ForeArm"))
 	arm = ent:GetPhysicsObjectNum(armnum)
@@ -476,7 +518,11 @@ function SWEP:SecondaryAttack()
 	aim = plr:EyeAngles():Forward()
 	armdir = arm:GetAngles():Forward()
 	rotateaxis = armdir:Cross(aim)
-	arm:ApplyTorqueCenter(rotateaxis * 100)
+	if IsValid(self.weldR) and plr:KeyDown(IN_FORWARD) then
+	    arm:SetAngleVelocity(rotateaxis * force)
+	else
+	    arm:ApplyTorqueCenter(rotateaxis * force)
+	end
 
 	armnum = ent:TranslateBoneToPhysBone(ent:LookupBone("ValveBiped.Bip01_R_Hand"))
 	arm = ent:GetPhysicsObjectNum(armnum)
@@ -484,7 +530,18 @@ function SWEP:SecondaryAttack()
 	aim = plr:EyeAngles():Forward()
 	armdir = arm:GetAngles():Forward()
 	rotateaxis = armdir:Cross(aim)
-	arm:ApplyTorqueCenter(rotateaxis * 100)
+	if IsValid(self.weldR) and plr:KeyDown(IN_FORWARD) then
+	    arm:SetAngleVelocity(rotateaxis * force)
+	else
+	    arm:ApplyTorqueCenter(rotateaxis * force)
+	end
+
+	if IsValid(self.weldR) and plr:KeyDown(IN_FORWARD) then
+	    armnum = ent:TranslateBoneToPhysBone(ent:LookupBone("ValveBiped.Bip01_Head1"))
+	    arm = ent:GetPhysicsObjectNum(armnum)
+	    if !IsValid(arm) then return end
+	    arm:SetVelocity(plr:EyeAngles():Forward() * 150 + arm:GetVelocity())
+	end
     end
 end
 
