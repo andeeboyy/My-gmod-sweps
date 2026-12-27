@@ -74,7 +74,7 @@ function SWEP:Deploy()
     plr:SetCollisionGroup(COLLISION_GROUP_IN_VEHICLE)
     self.hookname = "hook" .. self:EntIndex()
     local ragdoll = ents.Create("prop_ragdoll")
-
+    local bullseye = ents.Create("npc_bullseye")
 
     for _, ent in ipairs(ents.FindByName(self.ragname)) do
     	if IsValid(ent) then
@@ -123,8 +123,19 @@ function SWEP:Deploy()
 
     ragdoll:SetModel(plr:GetModel())
 
-
+    bullseye:SetPos(ragdoll:WorldSpaceCenter())
     ragdoll:Spawn()
+    ragdoll:SetCollisionGroup(COLLISION_GROUP_BREAKABLE_GLASS)
+    bullseye:Spawn()
+    bullseye:SetHealth(100000)
+    bullseye:SetCollisionGroup(COLLISION_GROUP_IN_VEHICLE)
+    hook.Add("Think", bullseye, function()
+	if IsValid(bullseye) and IsValid(ragdoll) then
+	    bullseye:SetPos(ragdoll:WorldSpaceCenter())
+	else
+	    bullseye:Remove()
+	end
+    end)
     TransferBodygroups(plr, ragdoll)
 
     if SERVER then
@@ -201,6 +212,17 @@ function SWEP:Deploy()
 	end
 	
 	if !IsValid(ragdoll) and !IsValid(plr) then return end
+
+
+	for _, ent in ents.Iterator() do
+	    if ent:IsNPC() then
+		if ent:GetEnemy() == plr then
+		    ent:SetEnemy(bullseye, true)
+		    ent:AddEntityRelationship(bullseye, D_HT, 99)
+		end
+	    end
+	end
+
 
 	local head = ragdoll:LookupBone("ValveBiped.Bip01_Head1")
 	local headmatrix = ragdoll:GetBoneMatrix(head)
