@@ -299,7 +299,7 @@ local function playsoundent(ent, soundname, sndlevel, pitch, vol, dsp, filter)
 	    	extrasound:SetPos(ent:WorldSpaceCenter() + (ent:WorldSpaceCenter() - extrasound:GetPos()))
 	    else
 		hook.Remove("Think", extrasound)
-		extrasound:Remove()
+
 	    end
 	end)
 	local snd = CreateSound(extrasound, soundname, filter)
