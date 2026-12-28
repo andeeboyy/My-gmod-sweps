@@ -1,0 +1,2 @@
+AddCSLuaFile("effects/guntracer.lua")
+
