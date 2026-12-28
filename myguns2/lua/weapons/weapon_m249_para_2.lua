@@ -26,6 +26,10 @@ SWEP.canceled = 0
 
 SWEP.emptyshot = 0
 
+SWEP.tracer = 0
+
+SWEP.tracereveryx = 5
+
 if CLIENT then
     net.Receive("resetaimangles", function()
 	local wep = net.ReadEntity()
@@ -147,6 +151,29 @@ function SWEP:Initialize()
     self:SetHoldType("ar2")
 end
 
+local function Tracer(attacker, tr, dmginfo)
+    if SERVER then
+	if !IsValid(attacker) then return end
+
+	local wep = attacker:GetActiveWeapon()
+
+	
+
+	local muzzle = wep:LookupAttachment("muzzle")
+	local attachment = wep:GetAttachment(1)
+
+	local offset = (attachment.Ang:Forward() * -5) + (attachment.Ang:Up() * 15) + (attachment.Ang:Right() * -15)
+
+	local pos = attachment.Pos
+
+    	local e = EffectData()
+    	e:SetNormal(Vector(1, 0, 0))
+    	e:SetStart(pos)
+    	e:SetOrigin(tr.HitPos)
+    	e:SetScale(48028.35)
+    	util.Effect("guntracer", e, true, true)
+    end
+end
 
 -- shoot
 function SWEP:PrimaryAttack()
@@ -165,17 +192,49 @@ function SWEP:PrimaryAttack()
     end
 
     if self:GetOwner():KeyDown(IN_SPEED) then return end
-
+    local istracer = false
     self:SetNextPrimaryFire(CurTime() + 0.06)
+    
+    self.tracer = self.tracer + 1
+
+    local clip = self:Clip1()
+
+    if clip > 50 then
+	self.tracereveryx = 5
+    end
+
+    if clip > 40 and clip < 50 then
+	self.tracereveryx = 4
+    end
+
+    if clip > 30 and clip < 40 then
+	self.tracereveryx = 3
+    end
+
+    if clip > 20 and clip < 30 then
+	self.tracereveryx = 2
+    end
+
+    if clip < 20 then
+	self.tracereveryx = 1
+    end
+
+    local n = self.tracer / self.tracereveryx
+
+    if math.Round(n) == n then
+	istracer = true
+    end
     
     local bullet = {}
 	bullet.Damage = 60
 	bullet.Attacker = self:GetOwner()
 	bullet.Inflictor = self
-	bullet.Tracer = 4
+	bullet.Tracer = 0
 	bullet.Num = 1
 	bullet.Force = 4
-
+	if istracer then
+	    bullet.Callback = Tracer
+	end
 	if self.aimoffset == nil then
 	    self.aimoffset = Angle(0, 0, 0)
 	end
@@ -255,6 +314,7 @@ function SWEP:Reload()
 		    self:GetOwner():SprintEnable()
 		end
 		sprinton = 1
+		self.tracer = 1
 	    end
 	end)
     end
