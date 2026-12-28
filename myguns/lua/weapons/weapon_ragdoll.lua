@@ -365,7 +365,7 @@ function SWEP:Deploy()
 end
 
 function SWEP:Holster()
-	
+    if CLIENT then return end
     local plr = self:GetOwner()
     local ragdoll = plr
     local dissolving = 0
@@ -463,6 +463,7 @@ function SWEP:Reload()
 end
 
 function SWEP:PrimaryAttack()
+    if CLIENT then return end
     local plr = self:GetOwner()
     for _, ent in ipairs(ents.FindByName(self.ragname)) do
 	if !IsValid(ent) then return end
@@ -518,6 +519,7 @@ function SWEP:PrimaryAttack()
 end
 
 function SWEP:SecondaryAttack()
+    if CLIENT then return end
     local plr = self:GetOwner()
     for _, ent in ipairs(ents.FindByName(self.ragname)) do
 	if !IsValid(ent) then return end
