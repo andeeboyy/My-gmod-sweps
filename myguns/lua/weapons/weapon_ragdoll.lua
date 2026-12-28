@@ -130,14 +130,15 @@ function SWEP:Deploy()
     bullseye:SetHealth(100000)
     bullseye:SetCollisionGroup(COLLISION_GROUP_IN_VEHICLE)
     hook.Add("Think", bullseye, function()
-	if IsValid(bullseye) and IsValid(ragdoll) then
+	if IsValid(bullseye) and IsValid(ragdoll) and plr:Alive() then
 	    bullseye:SetPos(ragdoll:WorldSpaceCenter())
 	else
-	    bullseye:Remove()
+	    if IsValid(bullseye) then
+	    	bullseye:Remove()
+	    end
 	end
     end)
     TransferBodygroups(plr, ragdoll)
-
     if SERVER then
 	for i = 0, ragdoll:GetPhysicsObjectCount() - 1 do
 	    local physbone = ragdoll:GetPhysicsObjectNum(i)
