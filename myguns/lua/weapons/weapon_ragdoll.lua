@@ -11,6 +11,20 @@ local function TransferBodygroups(source, target)
 	target:SetSkin(source:GetSkin())
     end
 end
+
+local function ragdollmass(ent)
+    if SERVER then
+	local mass = 0
+	for i = 0, ent:GetPhysicsObjectCount() - 1 do
+	    local physbone = ent:GetPhysicsObjectNum(i)
+	    mass = mass + physbone:GetMass()
+	    if i == ent:GetPhysicsObjectCount() - 1 then
+		return mass
+	    end
+	end
+    end
+end
+
 SWEP.viewmode = 1
 SWEP.candeploy = 1
 SWEP.timerRunning = 0
@@ -82,7 +96,11 @@ function SWEP:Deploy()
 	    ent:SetVelocity(ragdoll:GetVelocity() - plr:GetVelocity())
     	end
     end
+    local plrdamage = false
     hook.Add("EntityTakeDamage", self.hookname2, function(hit, dmginfo)
+	if hit == plr and plrdamage == false then
+	    dmginfo:SetDamage(0)
+	end
 	if hit == ragdoll and IsValid(ragdoll) then
 	    local tracepara = {}
 	    local dmgangle = (dmginfo:GetDamagePosition() - dmginfo:GetAttacker():WorldSpaceCenter()):Angle()
@@ -110,10 +128,12 @@ function SWEP:Deploy()
 		    dmginfo:SetDamage(0)
 		end
 	    end
-	    if dmginfo:GetDamage() > plr:Health() - 1 and dmginfo:GetDamageType() == DMG_DISSOLVE or dmginfo:GetDamageType() == 67108928 then
+	    if (plr:Health() < dmginfo:GetDamage() or plr:Health() == dmginfo:GetDamage()) and bit.band(dmginfo:GetDamageType(), DMG_DISSOLVE) == DMG_DISSOLVE then
 		ragdoll:Dissolve()
 	    else
+		plrdamage = true
 	    	plr:TakeDamageInfo(dmginfo)
+		plrdamage = false
 	    end
 	end
     end)
@@ -126,9 +146,10 @@ function SWEP:Deploy()
     bullseye:SetPos(ragdoll:WorldSpaceCenter())
     ragdoll:Spawn()
     ragdoll:SetCollisionGroup(COLLISION_GROUP_BREAKABLE_GLASS)
+
     bullseye:Spawn()
     bullseye:SetHealth(100000)
-    bullseye:SetCollisionGroup(COLLISION_GROUP_IN_VEHICLE)
+    bullseye:SetNotSolid(true)
     hook.Add("Think", bullseye, function()
 	if IsValid(bullseye) and IsValid(ragdoll) and plr:Alive() then
 	    bullseye:SetPos(ragdoll:WorldSpaceCenter())
@@ -223,7 +244,14 @@ function SWEP:Deploy()
 		end
 	    end
 	end
-
+	local min, max = ragdoll:WorldSpaceAABB()
+	for _, ent in ipairs(ents.FindInBox(min, max)) do
+	    if ent:GetCollisionGroup() == COLLISION_GROUP_BREAKABLE_GLASS then
+		ragdoll:SetCollisionGroup(COLLISION_GROUP_NONE)
+	    else
+		ragdoll:SetCollisionGroup(COLLISION_GROUP_BREAKABLE_GLASS)
+	    end
+	end
 
 	local head = ragdoll:LookupBone("ValveBiped.Bip01_Head1")
 	local headmatrix = ragdoll:GetBoneMatrix(head)
@@ -286,8 +314,8 @@ function SWEP:Deploy()
 	    	tracepara.filter = ragdoll
 	    	tracepara.start = ragdoll:GetBonePosition(hand)
             	tracepara.endpos = handang:Forward() * 15 + ragdoll:GetBonePosition(hand)
-		tracepara.maxs = Vector(15, 15, 15)
-		tracepara.mins = Vector(-15, -15, -15)
+		tracepara.maxs = Vector(10, 10, 10)
+		tracepara.mins = Vector(-10, -10, -10)
 	    	local trace = util.TraceHull(tracepara)
 	    	if trace.Hit then
 		    self.weldL = constraint.Weld(ragdoll, trace.Entity, handphys, trace.PhysicsBone)
@@ -311,8 +339,8 @@ function SWEP:Deploy()
 	    	tracepara.filter = ragdoll
 	    	tracepara.start = ragdoll:GetBonePosition(hand)
             	tracepara.endpos = handang:Forward() * 15 + ragdoll:GetBonePosition(hand)
-		tracepara.maxs = Vector(15, 15, 15)
-		tracepara.mins = Vector(-15, -15, -15)
+		tracepara.maxs = Vector(10, 10, 10)
+		tracepara.mins = Vector(-10, -10, -10)
 	    	local trace = util.TraceHull(tracepara)
 	    	if trace.Hit then
 		    self.weldR = constraint.Weld(ragdoll, trace.Entity, handphys, trace.PhysicsBone)
@@ -510,10 +538,75 @@ function SWEP:PrimaryAttack()
 	end
 
 	if IsValid(self.weldL) and plr:KeyDown(IN_FORWARD) then
+	    local supportmass = 0
+
+	    if !IsValid(self.weldL) then return end
+	    _, welded = self.weldL:GetConstrainedEntities()
+	    if IsValid(welded) and IsValid(welded:GetPhysicsObject()) then
+
+	         local blockedthings = {welded, ent}
+
+	         local function stacktrace(thing)
+		    local minb, maxb = thing:GetRotatedAABB(thing:OBBMins(), thing:OBBMaxs())
+		    local stackedtracepara = {}
+		    stackedtracepara.start = thing:WorldSpaceCenter()
+  		    stackedtracepara.endpos = thing:WorldSpaceCenter() + plr:EyeAngles():Forward() * (maxb.z * -1)
+		    local tracefilter = table.Copy(blockedthings)
+		    table.insert(tracefilter, thing)
+		    stackedtracepara.filter = blockedthings
+		    stackedtracepara.maxs = maxb
+		    stackedtracepara.mins = Vector(minb.x, minb.y, 0)
+		    stackedtracepara.mask = MASK_SOLID
+		    local stackedtrace = util.TraceLine(stackedtracepara)
+		    if stackedtrace.Entity:IsWorld() then
+			supportmass = math.huge
+		    end
+		    if !IsValid(stackedtrace.Entity) and !stackedtrace.Hit then
+		    	return
+		    end
+		    if IsValid(stackedtrace.Entity) and stackedtrace.Hit then
+
+		    	table.insert(blockedthings, stackedtrace.Entity)
+
+		    	if stackedtrace.Entity:GetMoveType() == MOVETYPE_WALK then
+			    supportmass = supportmass + 85
+		    	end
+		    	if stackedtrace.Entity:GetMoveType() == MOVETYPE_STEP then
+			    supportmass = supportmass + stackedtrace.Entity:GetPhysicsObject():GetMass()
+		    	end
+		    	if stackedtrace.Entity:GetMoveType() == MOVETYPE_VPHYSICS then
+			    if stackedtrace.Entity:IsRagdoll() then
+			    	supportmass = supportmass + ragdollmass(stackedtrace.Entity)
+			    else
+			    	if IsValid(stackedtrace.Entity:GetPhysicsObject()) then
+				    supportmass = supportmass + stackedtrace.Entity:GetPhysicsObject():GetMass()
+			    	end
+			    end
+		    	end
+		    	stacktrace(stackedtrace.Entity)
+		    end
+	        end
+
+	    	stacktrace(welded)
+	    	supportmass = supportmass + ragdollmass(welded)
+	    end
+
+
 	    armnum = ent:TranslateBoneToPhysBone(ent:LookupBone("ValveBiped.Bip01_Head1"))
 	    arm = ent:GetPhysicsObjectNum(armnum)
 	    if !IsValid(arm) then return end
-	    arm:SetVelocity(plr:EyeAngles():Forward() * 150 + arm:GetVelocity())
+
+
+	    
+
+	    
+	    if welded:IsWorld() then
+		supportmass = math.huge
+	    end
+
+	    arm:SetVelocity(plr:EyeAngles():Forward() * math.Clamp(supportmass / 2, 0, 150) + arm:GetVelocity())
+	    
+
 	end
     end
 end
@@ -566,10 +659,75 @@ function SWEP:SecondaryAttack()
 	end
 
 	if IsValid(self.weldR) and plr:KeyDown(IN_FORWARD) then
+	    local supportmass = 0
+
+	    if !IsValid(self.weldR) then return end
+	    _, welded = self.weldR:GetConstrainedEntities()
+	    if IsValid(welded) and IsValid(welded:GetPhysicsObject()) then
+
+	         local blockedthings = {welded, ent}
+
+	         local function stacktrace(thing)
+		    local minb, maxb = thing:GetRotatedAABB(thing:OBBMins(), thing:OBBMaxs())
+		    local stackedtracepara = {}
+		    stackedtracepara.start = thing:WorldSpaceCenter()
+  		    stackedtracepara.endpos = thing:WorldSpaceCenter() + plr:EyeAngles():Forward() * (maxb.z * -1)
+		    local tracefilter = table.Copy(blockedthings)
+		    table.insert(tracefilter, thing)
+		    stackedtracepara.filter = blockedthings
+		    stackedtracepara.maxs = maxb
+		    stackedtracepara.mins = Vector(minb.x, minb.y, 0)
+		    stackedtracepara.mask = MASK_SOLID
+		    local stackedtrace = util.TraceLine(stackedtracepara)
+		    if stackedtrace.Entity:IsWorld() then
+			supportmass = math.huge
+		    end
+		    if !IsValid(stackedtrace.Entity) and !stackedtrace.Hit then
+		    	return
+		    end
+		    if IsValid(stackedtrace.Entity) and stackedtrace.Hit then
+
+		    	table.insert(blockedthings, stackedtrace.Entity)
+
+		    	if stackedtrace.Entity:GetMoveType() == MOVETYPE_WALK then
+			    supportmass = supportmass + 85
+		    	end
+		    	if stackedtrace.Entity:GetMoveType() == MOVETYPE_STEP then
+			    supportmass = supportmass + stackedtrace.Entity:GetPhysicsObject():GetMass()
+		    	end
+		    	if stackedtrace.Entity:GetMoveType() == MOVETYPE_VPHYSICS then
+			    if stackedtrace.Entity:IsRagdoll() then
+			    	supportmass = supportmass + ragdollmass(stackedtrace.Entity)
+			    else
+			    	if IsValid(stackedtrace.Entity:GetPhysicsObject()) then
+				    supportmass = supportmass + stackedtrace.Entity:GetPhysicsObject():GetMass()
+			    	end
+			    end
+		    	end
+		    	stacktrace(stackedtrace.Entity)
+		    end
+	        end
+
+	    	stacktrace(welded)
+	    	supportmass = supportmass + ragdollmass(welded)
+	    end
+
+
 	    armnum = ent:TranslateBoneToPhysBone(ent:LookupBone("ValveBiped.Bip01_Head1"))
 	    arm = ent:GetPhysicsObjectNum(armnum)
 	    if !IsValid(arm) then return end
-	    arm:SetVelocity(plr:EyeAngles():Forward() * 150 + arm:GetVelocity())
+
+
+	    
+
+	    
+	    if welded:IsWorld() then
+		supportmass = math.huge
+	    end
+
+	    arm:SetVelocity(plr:EyeAngles():Forward() * math.Clamp(supportmass / 2, 0, 150) + arm:GetVelocity())
+	    
+
 	end
     end
 end

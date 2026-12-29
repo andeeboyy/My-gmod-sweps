@@ -182,7 +182,7 @@ function SWEP:PrimaryAttack()
 		    end
 		end
 
-		if ((entity:IsRagdoll() or entity:GetClass() == "prop_physics" or entity:IsWeapon()) and IsValid(entity:GetPhysicsObject()) and entity:GetPhysicsObject():GetMass() < 100) then
+		if ((entity:IsRagdoll() or entity:GetClass() == "prop_physics" or entity:IsWeapon()) and IsValid(entity:GetPhysicsObject()) and ragdollmass(entity) < 100) then
     	    	    self.follow = ents.Create("base_gmodentity")
     	    	    self.follow:Spawn()
 	    	    self.follow:SetNoDraw(true)
