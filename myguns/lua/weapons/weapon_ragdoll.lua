@@ -318,7 +318,23 @@ function SWEP:Deploy()
 		tracepara.mins = Vector(-10, -10, -10)
 	    	local trace = util.TraceHull(tracepara)
 	    	if trace.Hit then
-		    self.weldL = constraint.Weld(ragdoll, trace.Entity, handphys, trace.PhysicsBone)
+		    self.weldL = constraint.Weld(ragdoll, trace.Entity, handphys, trace.PhysicsBone, 3000)
+		    for i = 1, 4 do
+		    	local bone = ragdoll:LookupBone("ValveBiped.Bip01_L_Finger" .. i)
+		    	if bone then
+		    	    ragdoll:ManipulateBoneAngles(bone, Angle(0, -45, 0))
+		   	end
+		    end
+		    self.weldL:CallOnRemove("letgo", function()
+			if IsValid(ragdoll) then
+		    	    for i = 1, 4 do
+		    	    	local bone = ragdoll:LookupBone("ValveBiped.Bip01_L_Finger" .. i)
+		    	    	if bone then
+		    	    	    ragdoll:ManipulateBoneAngles(bone, Angle(0, 0, 0))
+				end
+		    	    end
+		    	end
+	    	    end)
 	    	end
 	    end
 	else
@@ -343,8 +359,24 @@ function SWEP:Deploy()
 		tracepara.mins = Vector(-10, -10, -10)
 	    	local trace = util.TraceHull(tracepara)
 	    	if trace.Hit then
-		    self.weldR = constraint.Weld(ragdoll, trace.Entity, handphys, trace.PhysicsBone)
-	    	end
+		    self.weldR = constraint.Weld(ragdoll, trace.Entity, handphys, trace.PhysicsBone, 3000)
+		    for i = 1, 4 do
+		    	local bone = ragdoll:LookupBone("ValveBiped.Bip01_R_Finger" .. i)
+		    	if bone then
+		    	    ragdoll:ManipulateBoneAngles(bone, Angle(0, -45, 0))
+		   	end
+		    end
+		    self.weldR:CallOnRemove("letgo", function()
+			if IsValid(ragdoll) then
+		    	    for i = 1, 4 do
+		    	    	local bone = ragdoll:LookupBone("ValveBiped.Bip01_R_Finger" .. i)
+		    	    	if bone then
+		    	    	    ragdoll:ManipulateBoneAngles(bone, Angle(0, 0, 0))
+				end
+		    	    end
+		    	end
+	    	    end)
+		end
 	    end
 	else
 	    if IsValid(self.weldR) then
@@ -541,11 +573,10 @@ function SWEP:PrimaryAttack()
 	    local supportmass = 0
 
 	    if !IsValid(self.weldL) then return end
-	    _, welded = self.weldL:GetConstrainedEntities()
-	    if IsValid(welded) and IsValid(welded:GetPhysicsObject()) then
+	    welded = self.weldL:GetConstrainedEntities()
+	    if IsValid(welded) and IsValid(welded:GetPhysicsObject()) and !welded:IsWorld() then
 
 	         local blockedthings = {welded, ent}
-
 	         local function stacktrace(thing)
 		    local minb, maxb = thing:GetRotatedAABB(thing:OBBMins(), thing:OBBMaxs())
 		    local stackedtracepara = {}
@@ -557,9 +588,9 @@ function SWEP:PrimaryAttack()
 		    stackedtracepara.maxs = maxb
 		    stackedtracepara.mins = Vector(minb.x, minb.y, 0)
 		    stackedtracepara.mask = MASK_SOLID
-		    local stackedtrace = util.TraceLine(stackedtracepara)
+		    local stackedtrace = util.TraceHull(stackedtracepara)
 		    if stackedtrace.Entity:IsWorld() then
-			supportmass = math.huge
+			supportmass = supportmass + math.huge
 		    end
 		    if !IsValid(stackedtrace.Entity) and !stackedtrace.Hit then
 		    	return
@@ -601,10 +632,10 @@ function SWEP:PrimaryAttack()
 
 	    
 	    if welded:IsWorld() then
-		supportmass = math.huge
+		supportmass = supportmass + math.huge
 	    end
 
-	    arm:SetVelocity(plr:EyeAngles():Forward() * math.Clamp(supportmass / 2, 0, 150) + arm:GetVelocity())
+	    arm:SetVelocity(plr:EyeAngles():Forward() * math.Clamp(supportmass / 20, 0, 150) + arm:GetVelocity())
 	    
 
 	end
@@ -662,8 +693,8 @@ function SWEP:SecondaryAttack()
 	    local supportmass = 0
 
 	    if !IsValid(self.weldR) then return end
-	    _, welded = self.weldR:GetConstrainedEntities()
-	    if IsValid(welded) and IsValid(welded:GetPhysicsObject()) then
+	    welded = self.weldR:GetConstrainedEntities()
+	    if IsValid(welded) and IsValid(welded:GetPhysicsObject()) and !welded:IsWorld() then
 
 	         local blockedthings = {welded, ent}
 
@@ -678,9 +709,9 @@ function SWEP:SecondaryAttack()
 		    stackedtracepara.maxs = maxb
 		    stackedtracepara.mins = Vector(minb.x, minb.y, 0)
 		    stackedtracepara.mask = MASK_SOLID
-		    local stackedtrace = util.TraceLine(stackedtracepara)
+		    local stackedtrace = util.TraceHull(stackedtracepara)
 		    if stackedtrace.Entity:IsWorld() then
-			supportmass = math.huge
+			supportmass = supportmass + math.huge
 		    end
 		    if !IsValid(stackedtrace.Entity) and !stackedtrace.Hit then
 		    	return
@@ -722,11 +753,11 @@ function SWEP:SecondaryAttack()
 
 	    
 	    if welded:IsWorld() then
-		supportmass = math.huge
+		supportmass = supportmass + math.huge
 	    end
 
-	    arm:SetVelocity(plr:EyeAngles():Forward() * math.Clamp(supportmass / 2, 0, 150) + arm:GetVelocity())
-	    
+	    arm:SetVelocity(plr:EyeAngles():Forward() * math.Clamp(supportmass / 20, 0, 150) + arm:GetVelocity())
+
 
 	end
     end
