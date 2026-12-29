@@ -262,14 +262,14 @@ function SWEP:Deploy()
         plr:SetPos(ragdoll:GetPos())
 	plr:SetViewEntity(self.camfollow)
 	headang:RotateAroundAxis(headang:Forward(), 180)
-
+	plr:SetNoDraw(true)
 	if plr:KeyPressed(IN_RELOAD) then
 	    self.viewmode = self.viewmode + 1
 	    if self.viewmode > 3 then
 		self.viewmode = 1
 	    end
 	end
-
+	
 	if IsValid(self) and IsValid(self.camfollow) then
 	    if IsValid(self) and IsValid(plr) and self.viewmode == 1 then
 	    	self.camfollow:SetAngles(Angle(plr:EyeAngles().pitch, plr:EyeAngles().yaw, plr:EyeAngles().roll))
