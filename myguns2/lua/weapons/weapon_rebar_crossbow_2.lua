@@ -828,7 +828,7 @@ function SWEP:Holster()
 	end
     end
     if IsValid(self) and IsValid(self:GetOwner()) then
-    	local arm = self:GetOwner():LookupBone("Crossbow_model.Base")
+    	local arm = self:GetOwner():LookupBone("ValveBiped.Bip01_R_UpperArm")
 	if arm and SERVER then
 	    self:GetOwner():ManipulateBoneAngles(arm, Angle(0, 0, 0))
 	end
