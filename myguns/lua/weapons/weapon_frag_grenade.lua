@@ -370,7 +370,9 @@ local function throw(time, ent, toss, deathgrenade, plr)
 		    end
 	    	    dmg:SetDamageType(DMG_BLAST)
 		    dmg:SetDamagePosition(obj:WorldSpaceCenter())
-	    	    obj:TakeDamageInfo(dmg)
+		    if dmg:GetDamage() > 10 then 
+	    	    	obj:TakeDamageInfo(dmg)
+		    end
 		end
 	    end
 	end
