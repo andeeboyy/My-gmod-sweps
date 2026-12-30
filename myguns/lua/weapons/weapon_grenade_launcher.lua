@@ -331,8 +331,8 @@ function SWEP:PrimaryAttack()
 		    local dmgv = 0
 		    if obj:IsNPC() or obj:IsPlayer() or obj:IsNextBot() or obj:IsRagdoll() then
 	    	    	dmgv = math.Clamp(150 / ((dist * 0.1) + 1), 0, math.huge)
-			if dist < 250 then
-			    dmgv = dmgv * (250 - dist) / 100
+			if dist < 350 then
+			    dmgv = dmgv * (350 - dist) / 100
 			end
 			if dmgv < 10 then
 			    dmgv = 0
