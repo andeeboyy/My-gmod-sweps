@@ -234,6 +234,7 @@ function SWEP:PrimaryAttack()
 
 	ParticlePlayNet("boom", prop:GetPos(), 1)
 	ParticlePlayNet("boomspikes", prop:GetPos(), 1)
+	ParticlePlayNet("boomsparks", prop:GetPos(), 1)
 
 	local postracepara = {}
 	postracepara.start = prop:WorldSpaceCenter()

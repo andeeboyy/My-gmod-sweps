@@ -6,14 +6,14 @@ function EFFECT:Init(data)
 
     local emitter = ParticleEmitter(pos)
 
-    self.time = CurTime() + 3
+    self.time = CurTime() + 5
 
     for i = 1, 10 do
-	local lifetime = math.Rand(8, 15)
+	local lifetime = math.Rand(2, 4)
 
 	local angle = Angle(math.Rand(-180, 180), math.Rand(-180, 180), math.Rand(-180, 180))
 	
-	local spikescale = math.Rand(10, 20)
+	local spikescale = math.Rand(5, 10)
 	for i = 1, 2 do
 	    local spikeparticle = emitter:Add("particle/particle_noisesphere", pos)
 	    if spikeparticle then
@@ -23,13 +23,13 @@ function EFFECT:Init(data)
 
 	    	local spikescale = math.Rand(100, 200)
 
-	    	spikeparticle:SetStartSize(scale * spikescale)
+	    	spikeparticle:SetStartSize(scale * spikescale * 0.25)
 
 	    	spikeparticle:SetStartLength(scale * spikescale * 10)
 
 	    	spikeparticle:SetEndLength(scale * spikescale * 10)
 
-	    	spikeparticle:SetEndSize(scale * spikescale)
+	    	spikeparticle:SetEndSize(scale * spikescale * 0.25)
 
 	    	spikeparticle:SetColor(135, 135, 135)
 
@@ -41,13 +41,13 @@ function EFFECT:Init(data)
 
 	    end
 	end
-	for i2 = 1, 10 do
+	for i2 = 1, 20 do
 	    local particle = emitter:Add("particle/particle_noisesphere", pos)
 	    if particle then
 	    	particle:SetDieTime(lifetime)
 	    	particle:SetStartAlpha(255)
 	    	particle:SetEndAlpha(0)
-	    	local randscale = math.Rand(20 / i2, 40 / i2)
+	    	local randscale = math.Rand(40 / i2, 80 / i2)
 	    
 	
 	    	particle:SetStartSize((scale * spikescale) * randscale)
@@ -62,13 +62,14 @@ function EFFECT:Init(data)
 		
 		local vector = angle:Forward()
 		
-		local number = (spikescale * scale * i2) * scale * 85
+		local number = (spikescale * scale * i2) * scale * 100
 	    	particle:SetVelocity(vector * number)
 		particle:SetAirResistance(scale * 500)
 	    end
 
 	end
     end
+    emitter:Finish()
 end
 
 function EFFECT:Think()

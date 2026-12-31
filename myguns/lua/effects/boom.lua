@@ -6,11 +6,11 @@ function EFFECT:Init(data)
 
     local emitter = ParticleEmitter(pos)
 
-    self.time = CurTime() + 20
+    self.time = CurTime() + 12
     for i = 1, 20 do
 	local particle = emitter:Add("particle/particle_noisesphere", pos)
 	if particle then
-	    particle:SetDieTime(math.Rand(10, 15))
+	    particle:SetDieTime(math.Rand(5, 10))
 	    particle:SetStartAlpha(200)
 	    particle:SetEndAlpha(0)
 	    particle:SetStartSize(scale * 200)
@@ -23,13 +23,14 @@ function EFFECT:Init(data)
 
 	    particle:SetVelocity(vector * (scale * 500))
 	    particle:SetAirResistance(scale * 25)
+
 	end
     end
 
     for i = 1, 20 do
 	local particle = emitter:Add("particle/particle_noisesphere", pos)
 	if particle then
-	    particle:SetDieTime(math.Rand(8, 10))
+	    particle:SetDieTime(math.Rand(4, 8))
 	    particle:SetStartAlpha(255)
 	    particle:SetEndAlpha(0)
 	    particle:SetStartSize(scale * 500)
@@ -44,6 +45,7 @@ function EFFECT:Init(data)
 	    particle:SetAirResistance(scale * 250)
 	end
     end
+    emitter:Finish()
 end
 
 function EFFECT:Think()

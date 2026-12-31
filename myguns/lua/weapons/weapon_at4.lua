@@ -250,6 +250,8 @@ function SWEP:PrimaryAttack()
 
 	    ParticlePlayNet("boomspikes", prop:GetPos(), 0.65)
 
+	    ParticlePlayNet("boomsparks", prop:GetPos(), 0.65)
+
 	    ParticlePlayNet("boom", prop:GetPos(), 0.65)
 
 

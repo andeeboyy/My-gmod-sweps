@@ -249,6 +249,7 @@ local function throw(time, ent, toss, deathgrenade, plr)
 
 	ParticlePlayNet("boomspikes", prop:GetPos(), 0.5)
 
+	ParticlePlayNet("boomsparks", prop:GetPos(), 0.5)
 
 	ParticlePlayNet("boom", prop:GetPos(), 0.5)
 

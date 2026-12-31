@@ -21,6 +21,7 @@ function EFFECT:Init(data)
 	particle:SetVelocity(Vector(0, 0, 5))
 	particle:SetAirResistance(3)
     end
+    emitter:Finish()
 end
 
 function EFFECT:Think()

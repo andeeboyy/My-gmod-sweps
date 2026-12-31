@@ -167,6 +167,8 @@ function SWEP:Explode()
 
     ParticlePlayNet("boom", self:GetOwner():GetPos(), 1)
 
+    ParticlePlayNet("boomsparks", self:GetOwner():GetPos(), 1)
+
     local postracepara = {}
     postracepara.start = plr:WorldSpaceCenter()
     postracepara.endpos = plr:GetPos() + Vector(0, 0, 510)

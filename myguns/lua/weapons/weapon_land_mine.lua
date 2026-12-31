@@ -387,6 +387,8 @@ function SWEP:PrimaryAttack()
 
 	ParticlePlayNet("boom", prop:GetPos(), 0.25)
 
+	ParticlePlayNet("boomsparks", prop:GetPos(), 0.25)
+
 	if IsFirstTimePredicted() then
 	    prop:EmitSound("ambient/explosions/explode_4.wav", 160, 100, 1, CHAN_AUTO)
 	end
