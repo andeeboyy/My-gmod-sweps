@@ -34,7 +34,7 @@ function EFFECT:Init(data)
 
 	    	local vector = angle:Forward()
 
-	    	particle:SetVelocity((vector * (10000)) * (math.Rand(0.5, 1) * scale))
+	    	particle:SetVelocity((vector * (15000 * scale)) * (math.Rand(0.5, 1) * scale))
 	   	particle:SetAirResistance(scale * 500)
 
 	    end
