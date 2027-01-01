@@ -117,7 +117,32 @@ function EFFECT:Init(data)
 	    end
 	end
     end
+    for i = 1, 40 do
+	local particle = emitter:Add("particle/particle_noisesphere", pos)
+	if particle then
+	    particle:SetDieTime(math.Rand(5, 10))
+	    particle:SetStartAlpha(255)
+	    particle:SetEndAlpha(0)
+	    particle:SetStartSize(scale * 500)
+	    particle:SetEndSize(scale * 500)
+	    particle:SetCollide(true)
+	    particle:SetCollideCallback(function()
+		particle:SetDieTime(particle:GetLifeTime() + 1)
+	    end)
 
+	    particle:SetGravity(Vector(0, 0, scale * -600))
+	    local color = math.Rand(20, 100)
+
+	    particle:SetColor(color, color, color)
+
+	    local angle = Angle(math.Rand(-180, 180), math.Rand(-180, 180), math.Rand(-180, 180))
+	    local vector = angle:Forward() * math.Rand(-1, 1)
+
+	    particle:SetVelocity(vector * (scale * 1000))
+	    particle:SetAirResistance(scale * 50)
+
+	end
+    end
     emitter:Finish()
 end
 
