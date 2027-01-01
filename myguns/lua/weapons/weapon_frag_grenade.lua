@@ -149,6 +149,10 @@ SWEP.Secondary.Ammo        = "none"
 -- anim
 function SWEP:Initialize()
     self:SetHoldType("knife")
+    if SERVER then
+    	local phys = self:GetPhysicsObject()
+    	phys:SetMaterial("Grenade")
+    end
 end
 
 

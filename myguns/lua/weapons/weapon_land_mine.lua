@@ -141,6 +141,10 @@ SWEP.Secondary.Ammo        = "none"
 -- anim
 function SWEP:Initialize()
     self:SetHoldType("normal")
+    if SERVER then
+    	local phys = self:GetPhysicsObject()
+    	phys:SetMaterial("Metal")
+    end
 end
 
 
@@ -255,6 +259,7 @@ function SWEP:PrimaryAttack()
 			    weld:CallOnRemove("DugUp", function(ent)
 			    	prop:SetColor(Color(255, 255, 255, 255))
 			    	dynprop:SetColor(Color(255, 255, 255, 255))
+				prop:EmitSound("npc/roller/blade_in.wav", 75, 100, 1, CHAN_STATIC)
 			    	dug = 0
 			    end)
 			end
