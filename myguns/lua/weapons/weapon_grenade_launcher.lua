@@ -68,7 +68,21 @@ local function ClosestSurface(pos, rad, mask, filter)
 	[11] = Vector(-1, -1, -1):GetNormalized(),
 	[12] = Vector(0, -1, -1):GetNormalized(),
 	[13] = Vector(-1, 0, -1):GetNormalized(),
-	[14] = Vector(-1, -1, 0):GetNormalized()
+	[14] = Vector(-1, -1, 0):GetNormalized(),
+
+	[15] = Vector(1, -1, 0):GetNormalized(),
+	[16] = Vector(-1, 1, 0):GetNormalized(),
+
+	[17] = Vector(0, 1, -1):GetNormalized(),
+	[18] = Vector(0, -1, 1):GetNormalized(),
+
+	[19] = Vector(1, 1, -1):GetNormalized(),
+	[20] = Vector(1, -1, 1):GetNormalized(),
+	[21] = Vector(-1, 1, 1):GetNormalized(),
+
+	[22] = Vector(1, 0, -1):GetNormalized(),
+	[23] = Vector(-1, 0, 1):GetNormalized()
+
     }
     local traces = {}
     local tracefractions = {}
