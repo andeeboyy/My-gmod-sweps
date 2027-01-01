@@ -3,18 +3,27 @@ AddCSLuaFile()
 function EFFECT:Init(data)
     local pos = data:GetOrigin()
     local scale = data:GetScale()
+    local ang = data:GetAngles()
 
     local emitter = ParticleEmitter(pos)
-
+    
     self.time = CurTime() + 5
-
     for i = 1, 10 do
 	local lifetime = math.Rand(3, 6)
 
-	local angle = Angle(math.Rand(-75, -90), math.Rand(-180, 180), math.Rand(-180, 180))
-	
+	local angle = Angle(270, 0, 0)
+
+	if ang then
+	    angle = ang + Angle(0, 0, 0)
+	end
+
+	angle:RotateAroundAxis(angle:Right(), math.Rand(-15, 15))
+	angle:RotateAroundAxis(angle:Up(), math.Rand(-15, 15))
+	angle:RotateAroundAxis(angle:Forward(), math.Rand(-15, 15))
+
 	local spikescale = math.Rand(10, 20)
 	for i = 1, 5 do
+	    local angle2 = angle
 	    local particle = emitter:Add("particle/particle_noisesphere", pos)
 	    if particle then
 	    	particle:SetDieTime(lifetime)
@@ -39,12 +48,13 @@ function EFFECT:Init(data)
 		    particle:SetDieTime(particle:GetLifeTime() + 1)
 		end)
 
-		angle:RotateAroundAxis(angle:Right(), math.Rand(-15, 15))
-		angle:RotateAroundAxis(angle:Up(), math.Rand(-15, 15))
+		angle2:RotateAroundAxis(angle2:Up(), math.Rand(-5, 5))
+		angle2:RotateAroundAxis(angle2:Right(), math.Rand(-5, 5))
+		angle2:RotateAroundAxis(angle2:Forward(), math.Rand(-5, 5))
 
-	    	local vector = angle:Forward()
+	    	local vector = angle2:Forward()
 
-	    	particle:SetVelocity((vector * (scale * 2500)) * (math.Rand(0.5, 1) * scale))
+	    	particle:SetVelocity((vector * (scale * 3000)) * (math.Rand(0.5, 1) * scale))
 	   	particle:SetAirResistance(scale * 100 * scale)
 
 	    end
@@ -53,11 +63,24 @@ function EFFECT:Init(data)
 
     for i = 1, 10 do
 	local lifetime = math.Rand(4, 8)
-
-	local angle = Angle(math.Rand(-40, -80), math.Rand(-180, 180), math.Rand(-180, 180))
 	
+	local angle = Angle(270, 0, 0)
+	
+
+
+	if ang then
+	    angle = ang + Angle(0, 0, 0)
+	end
+
+
+
+	angle:RotateAroundAxis(angle:Right(), math.Rand(-30, 30))
+	angle:RotateAroundAxis(angle:Up(), math.Rand(-30, 30))
+	angle:RotateAroundAxis(angle:Forward(), math.Rand(-30, 30))
+
 	local spikescale = math.Rand(2, 4)
-	for i = 1, 10 do
+	for i = 1, 5 do
+	    local angle2 = angle
 	    local particle = emitter:Add("particle/particle_noisesphere", pos)
 	    if particle then
 	    	particle:SetDieTime(lifetime)
@@ -82,10 +105,11 @@ function EFFECT:Init(data)
 		    particle:SetDieTime(particle:GetLifeTime() + 1)
 		end)
 
-		angle:RotateAroundAxis(angle:Right(), math.Rand(-5, 5))
-		angle:RotateAroundAxis(angle:Up(), math.Rand(-5, 5))
+		angle2:RotateAroundAxis(angle2:Up(), math.Rand(-5, 5))
+		angle2:RotateAroundAxis(angle2:Right(), math.Rand(-5, 5))
+		angle2:RotateAroundAxis(angle2:Forward(), math.Rand(-5, 5))
 
-	    	local vector = angle:Forward()
+	    	local vector = angle2:Forward()
 
 	    	particle:SetVelocity((vector * (scale * 5000)) * (math.Rand(0.5, 1)) * scale)
 	   	particle:SetAirResistance(scale * 250 * scale)

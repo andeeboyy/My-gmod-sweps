@@ -14,15 +14,24 @@ SWEP.Category = "my guns - Explosives"
 if SERVER then
     util.AddNetworkString("DoParticleNet")
 end
-local function ParticlePlayNet(particle, pos, scale)
+local function ParticlePlayNet(particle, pos, scale, angle)
     if SERVER then
     	
     
     
 	net.Start("DoParticleNet")
-	net.WriteString(particle)
-	net.WriteVector(pos)
-	net.WriteFloat(scale)
+	if isstring(particle) then
+	    net.WriteString(particle)
+	end
+	if isvector(pos) then
+	    net.WriteVector(pos)
+	end
+	if isnumber(scale) then
+	    net.WriteFloat(scale)
+	end
+	if isangle(angle) then
+	    net.WriteAngle(angle)
+	end
 	net.Broadcast()
     end
 end
@@ -32,13 +41,61 @@ if CLIENT then
 	local particle = net.ReadString()
 	local pos = net.ReadVector()
 	local scale = net.ReadFloat()
+	local angle = net.ReadAngle()
 	local data = EffectData()
 
 	data:SetOrigin(pos)
 	data:SetScale(scale)
+	data:SetAngles(angle)
 
 	util.Effect(particle, data)
     end)
+end
+
+local function ClosestSurface(pos, rad, mask, filter)
+    local directions = {
+
+	[1] = Vector(1, 0, 0):GetNormalized(),
+	[2] = Vector(0, 1, 0):GetNormalized(),
+	[3] = Vector(0, 0, 1):GetNormalized(),
+
+	[4] = Vector(-1, 0, 0):GetNormalized(),
+	[5] = Vector(0, -1, 0):GetNormalized(),
+	[6] = Vector(0, 0, -1):GetNormalized(),
+
+	[7] = Vector(1, 1, 1):GetNormalized(),
+	[8] = Vector(0, 1, 1):GetNormalized(),
+	[9] = Vector(1, 0, 1):GetNormalized(),
+	[10] = Vector(1, 1, 0):GetNormalized(),
+
+	[11] = Vector(-1, -1, -1):GetNormalized(),
+	[12] = Vector(0, -1, -1):GetNormalized(),
+	[13] = Vector(-1, 0, -1):GetNormalized(),
+	[14] = Vector(-1, -1, 0):GetNormalized()
+    }
+    local traces = {}
+    local tracefractions = {}
+    for i = 1, 14 do
+	local tracepara = {}
+	if isnumber(mask) then
+	    tracepara.mask = mask
+	end
+	tracepara.start = pos
+        tracepara.endpos = pos + (directions[i] * rad)
+	tracepara.filter = filter
+	local trace = util.TraceLine(tracepara)
+	table.insert(traces, trace)
+	table.insert(tracefractions, 1 - trace.Fraction)
+    end
+    local winner = table.GetWinningKey(tracefractions)
+    return traces[winner]
+end
+
+local function GetBoxVolume(minsize, maxsize)
+    local boundsX = maxsize.x - minsize.x
+    local boundsY = maxsize.y - minsize.y
+    local boundsZ = maxsize.z - minsize.z
+    return boundsX * boundsY * boundsZ
 end
 
 -- viewmodel
@@ -235,18 +292,26 @@ function SWEP:PrimaryAttack()
 	end
 
 
+	local function tracefilter(ent)
+	    if IsValid(ent) then 
+		if ent ~= prop and GetBoxVolume(ent:GetCollisionBounds()) > 1000000 then
+		    return true
+		else
+		    return false
+		end
+	    else
+		return true
+	    end
+	end
 
-	local tracepara = {}
-	tracepara.mask = MASK_SOLID
-	tracepara.start = prop:WorldSpaceCenter()
-        tracepara.endpos = prop:WorldSpaceCenter() + Vector(0, 0, -650)
-	tracepara.filter = prop
-	local trace = util.TraceLine(tracepara)
+	local trace = ClosestSurface(prop:WorldSpaceCenter(), 650, MASK_SOLID, tracefilter)
 
 	if trace.Hit then
-	    ParticlePlayNet("boomdust2", trace.HitPos, 0.65)
+	    ParticlePlayNet("boomdust2", trace.HitPos, 0.65, trace.HitNormal:Angle())
 	    debris(trace.HitPos)
 	end
+
+	    local tracepara = {}
 
 	    ParticlePlayNet("boomspikes", prop:GetPos(), 0.65)
 
